@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump V when the app files change.
-const V = 'darun-v6';
+const V = 'darun-v7';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'fonts/bricolage.woff2', 'fonts/figtree.woff2', 'fonts/archivo.woff2',
   'media/intro-a.mp4', 'media/intro-b.mp4', 'media/celebrate-a.mp4', 'media/celebrate-b.mp4'];
 
