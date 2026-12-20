@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Da Run</title>
+<meta name="claude:search" content="A tracker for shopping runs, inventory and sales. Each run starts clean with its own dates and money, and a budget meter shows what is left. Add units by vendor, with orders that total what is still to pay. Expenses and broker commissions count toward total spent, with what is still owed to each broker. TP keeps a transport estimate outside the budget. Convert gives units a sale name and retail price. Sales can be fractions. Exports lists, a packing list and a TP manifest. A Guide tab teaches new users step by step. Intro and celebration clips. Dark field green look.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1410">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Da Run">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolage.woff2) format("woff2");font-weight:500 800;font-display:swap}
+@font-face{font-family:"Archivo Black";src:url(fonts/archivo.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Figtree";src:url(fonts/figtree.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* Layout idea: a field ledger at night. Deep forest ground, leaf green for what you act on, wheat for the harvest end of the meter. A hero balance with a budget meter, then lists whose bars show each vendor's share. */
+:root{
+  color-scheme:dark;
+  --bg:#0e1410;--card:#161f18;--raise:#1e2a21;--line:#2e3d31;
+  --ink:#eef1e4;--mute:#93a391;
+  --acc:#86c45a;--accsoft:rgba(134,196,90,.14);--onacc:#0f1d07;--sun:#e3c267;
+  --good:#6fd3a7;--goodsoft:rgba(111,211,167,.14);
+  --warn:#ee7b5c;--warnsoft:rgba(238,123,92,.14);
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(900px 420px at 50% -120px,rgba(134,196,90,.10),transparent 70%),var(--bg);background-repeat:no-repeat;color:var(--ink);font:17px/1.45 var(--body);padding:max(14px,env(safe-area-inset-top)) 16px calc(160px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px}
+h1{font:700 24px/1.1 var(--display);letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1.dashL.hd{font-size:23px;transform-origin:0 100%;padding-right:.1em}
+h1.dashL.hd i{animation:dashBar .8s .15s ease-out both}
+.inl{display:flex;gap:8px;align-items:stretch}.inl input{flex:1;min-width:0}
+.inl button{flex:none;border:1px solid var(--line);background:var(--raise);color:var(--ink);border-radius:11px;padding:0 12px;font:600 14px var(--body);cursor:pointer}
+button.lnk{all:unset;cursor:pointer;color:var(--acc);font:600 14px var(--body);margin-top:8px;padding:4px 0}
+button.lnk:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.mrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;margin:0;font-size:15px;font-weight:400;color:var(--ink);text-transform:none;letter-spacing:0}
+.mrow label input{flex:none;width:20px;height:20px;padding:0;accent-color:var(--acc)}
+.mrow label span{overflow-wrap:anywhere}
+.mrow>input{flex:none;width:88px;padding:9px 10px;text-align:right}
+#xManPick{margin-top:8px;border:1px solid var(--line);border-radius:11px;padding:2px 12px;background:var(--bg)}
+#xManPick:empty{display:none}
+.row .s.ok{color:var(--good)}.row .s.due{color:var(--warn)}
+#vGuide h2{font:700 22px/1.15 var(--display);margin:6px 0 0}
+.gd{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gd summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;font:600 16px/1.3 var(--body)}
+.gd summary::-webkit-details-marker{display:none}
+.gd summary i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accsoft);color:var(--acc);font:700 13px/28px var(--body);font-style:normal;text-align:center}
+.gd summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+.gd[open] summary::after{transform:rotate(-135deg)}
+.gd[open] summary{color:var(--acc)}
+.gd .gb{padding:0 16px 16px 56px;font-size:15px;line-height:1.5}
+.gd ol{margin:0;padding-left:18px}.gd li{margin:6px 0}.gd li b{font-weight:600}
+.gd .tip{margin-top:8px;color:var(--mute);font-size:14px}
+.gd .go{margin-top:12px;border:1px solid rgba(134,196,90,.4);background:var(--accsoft);color:var(--acc);border-radius:10px;padding:10px 14px;font:600 14px var(--body);cursor:pointer}
+@media (max-width:380px){.gd .gb{padding-left:16px}}
+#sync{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+#sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(111,211,167,.5);animation:pulse 2.4s infinite}
+section{display:flex;flex-direction:column;gap:14px}
+section>div:not(.cards):not(.list):not(.strip):not(.tools):not(.card){display:flex;flex-direction:column;gap:14px}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}
+.card .l{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.card .v{font:700 23px/1.2 var(--display);margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.card.neg .v{color:var(--warn)}
+.hero{padding:18px 18px 16px;background:linear-gradient(160deg,var(--raise),var(--card) 70%);display:flex;flex-direction:column;gap:10px}
+.hero .v,.big{font-size:40px!important;letter-spacing:-.02em;line-height:1.05!important}
+.meter{height:10px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--sun));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.meter.over i{background:var(--warn)}
+.hrow{display:flex;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.hrow b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+button.edit{all:unset;cursor:pointer;color:var(--acc);font-weight:600;margin-left:6px}
+
+.tabs{position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;z-index:5;display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;box-shadow:0 -4px 24px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.35);--i:0}
+.tabs::before{content:"";box-sizing:border-box;position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/6);border-radius:10px;background:var(--accsoft);border:1px solid rgba(134,196,90,.35);transform:translateX(calc(var(--i)*100%));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.tabs button{position:relative;flex:1;min-width:0;border:0;background:none;color:var(--mute);padding:7px 1px 6px;border-radius:10px;font:600 10.5px/1.2 var(--body);cursor:pointer;transition:color .2s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs button .dot{position:absolute;top:5px;left:calc(50% + 7px);width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card)}
+@media (min-width:430px){.tabs button{font-size:12px}}
+.tabs button.on{color:var(--acc)}
+
+.tools{display:flex;gap:8px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:11px;padding:13px 14px;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--accsoft)}
+button:focus-visible,.row:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tools input{flex:1}.tools select{width:auto;flex:0 1 auto}.tools select:only-child{width:100%}
+textarea{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);resize:vertical}
+
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{position:relative;display:flex;justify-content:space-between;gap:14px;padding:16px 16px;border-top:1px solid var(--line);cursor:pointer;transition:background .15s,transform .12s}
+.row:first-child{border-top:0}
+.row:hover{background:var(--raise)}
+.row:active{background:var(--accsoft);transform:scale(.985)}
+.row>div:first-child{min-width:0}
+.row .n{font-weight:600;line-height:1.3}.row .s{font-size:15px;color:var(--mute);margin-top:4px}
+.row .s.sell{color:var(--good)}.row .r .s.ok{color:var(--good)}
+.row .r{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .r .s{display:block;font-weight:400}
+.row .r .s.out{font-weight:700;color:var(--warn)}
+.bar::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--share,0%);background:linear-gradient(90deg,var(--acc),var(--sun));border-radius:0 3px 3px 0;transform-origin:left}
+.grp{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:13px 16px 14px;background:var(--raise);font:700 16px var(--display);border-top:1px solid var(--line)}
+.grp:first-child{border-top:0}
+.grp span{font:600 14px var(--body);color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.star{color:var(--acc)}
+.out{color:var(--warn)}
+.vtag{color:var(--acc);font-weight:600}
+.empty{padding:34px 22px;text-align:center;color:var(--mute);line-height:1.5;text-wrap:balance}
+.badge{display:inline-block;font:700 11px var(--body);padding:2px 8px;border-radius:999px;background:var(--warnsoft);color:var(--warn);margin-left:6px;vertical-align:middle}
+.badge.paid{background:var(--goodsoft);color:var(--good)}
+.strip{background:var(--accsoft);border:1px solid rgba(134,196,90,.3);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.strip b{display:block;font:700 17px var(--display)}
+.strip button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 10px;font:600 13px var(--body);cursor:pointer;white-space:nowrap}
+.back{all:unset;cursor:pointer;color:var(--acc);font-weight:600}
+.backrow{flex-direction:row!important;justify-content:space-between}
+#vVen h2{font:700 22px/1.15 var(--display);margin:0;text-wrap:balance}
+
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(80px + env(safe-area-inset-bottom));background:var(--acc);color:var(--onacc);border:0;border-radius:999px;padding:15px 22px;font:700 16px var(--body);box-shadow:0 10px 28px rgba(134,196,90,.28),0 4px 12px rgba(0,0,0,.5);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.fab:hover{transform:translateY(-2px)}
+.fab:active{transform:scale(.95)}
+
+dialog{border:1px solid var(--line);border-radius:20px;padding:18px;width:min(440px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog[open]{animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+dialog::backdrop{background:rgba(4,8,5,.72);backdrop-filter:blur(3px)}
+dialog h2{margin:0 0 12px;font:700 20px var(--display)}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:14px 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;gap:6px}
+.step input{min-width:0;text-align:center}
+.step button{flex:0 0 40px;border:1px solid var(--line);background:var(--raise);color:var(--acc);border-radius:11px;font:700 20px var(--body);cursor:pointer;transition:transform .1s}
+.step button:active{transform:scale(.9);background:var(--accsoft)}
+.line{margin-top:12px;padding:10px 12px;border-radius:11px;background:var(--bg);border:1px dashed var(--line);display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
+.line b{font:700 17px var(--display);color:var(--acc);font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;font-weight:400;color:var(--ink)}
+.chk input{width:auto;accent-color:var(--acc)}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+section .acts{margin-top:0}
+.acts button{flex:1;border:1px solid var(--line);background:var(--raise);color:var(--ink);padding:12px 10px;border-radius:11px;font:600 15px var(--body);cursor:pointer;transition:transform .1s,background .15s}
+.acts button:active{transform:scale(.97)}
+.acts .pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.acts .del{color:var(--warn);flex:0 0 auto}
+.hint{font-size:14px;color:var(--mute);margin-top:8px}
+.hint.bad{color:var(--warn)}
+#iNewWrap{display:none}
+.card .t{font-size:14px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.card .t:empty{display:none}
+.tbtn{flex:0 0 auto;border:1px solid rgba(134,196,90,.5);background:var(--accsoft);color:var(--acc);border-radius:11px;padding:0 14px;font:700 14px var(--body);cursor:pointer;white-space:nowrap}
+#runSel{flex:1;min-width:0;width:auto}
+.sub{font-size:15px;color:var(--mute);margin-top:-8px}
+.sec{font:700 18px var(--display);color:var(--ink);margin:12px 2px -4px}
+.chips{display:flex;gap:6px;margin-top:8px}
+.chips button{flex:1;border:1px solid var(--line);background:var(--raise);color:var(--ink);border-radius:10px;padding:9px 0;font:700 17px var(--body);cursor:pointer;transition:transform .1s}
+.chips button:active{transform:scale(.93)}
+.chips button.on{background:var(--accsoft);border-color:var(--acc);color:var(--acc)}
+.badge.lock{background:var(--goodsoft);color:var(--good)}
+.badge.draft{background:var(--accsoft);color:var(--acc)}
+.arrow{color:var(--acc);font-weight:700}
+.sechead{display:flex;flex-direction:row!important;justify-content:space-between;align-items:flex-end;gap:10px}
+.sechead .sec{margin:12px 2px 0}
+select:disabled{opacity:.7}
+.todo{color:var(--acc)}
+.ro{padding:11px 12px;border-radius:11px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+input:disabled{opacity:.6}
+#toast{position:fixed;top:auto;left:0;right:0;border:0;overflow:visible;margin:0 auto;width:fit-content;text-align:center;bottom:calc(146px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;display:none;max-width:90%;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:rise .22s both}
+.kv .kvr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:15px 16px;border-top:1px solid var(--line)}
+.kv .kvr:first-child{border-top:0}
+.kv .kvr span{color:var(--mute)}
+.kv .kvr b{font:600 17px var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv .tot{background:var(--raise)}
+.kv .tot span{color:var(--ink);font-weight:600}
+.kv .tot b{font:700 20px var(--display)}
+.kv .warn b{color:var(--warn)}
+.kv .tap{cursor:pointer}
+.kv .tap .ch::after{content:" ›";color:var(--acc);font-weight:700}
+.kv small{display:block;font-size:14px;color:var(--mute);margin-top:3px}
+.kv .est b{color:var(--sun)}
+.kv .tap:active{background:var(--accsoft)}
+#top{display:flex;flex-direction:column;gap:14px}
+.seg{display:flex;flex-direction:row!important;gap:4px!important;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{flex:1;border:0;background:none;color:var(--mute);padding:12px 2px;border-radius:10px;font:600 15px var(--body);cursor:pointer;transition:color .2s,background .2s}
+.seg button.on{background:var(--accsoft);color:var(--acc)}
+.strip .sbtns{display:flex;flex-direction:column;gap:6px}
+#dDone{overflow-x:hidden;overflow-y:auto;text-align:center}
+#dDone>*{position:relative}
+#dDone .l{font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.12em}
+#dDone h2{margin:6px 0 0;font-size:24px;text-wrap:balance}
+#dDone .when{color:var(--mute);font-size:15px;margin-top:4px}
+.dnBig{font:800 60px/1 var(--display);color:var(--acc);margin:16px 0 2px;font-variant-numeric:tabular-nums}
+dialog[open] .dnBig{animation:pop .6s .1s both}
+#dDone .cap{color:var(--mute);font-size:15px}
+#dDone .kv{text-align:left;margin-top:16px;background:var(--bg)}
+#dDone .kv .good b{color:var(--good)}
+.confetti{position:absolute!important;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:12px;height:12px;border-radius:0 85% 0 85%;animation:fall linear both}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}85%{opacity:1}100%{transform:translateY(760px) rotate(700deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+/* Full screen clips: the opening and the end of run celebration, with the running logo on top. */
+#fx{position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden;transition:opacity .45s}
+#fx.out{opacity:0;pointer-events:none}
+#fxV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+#fx.on #fxV{opacity:1}
+#fxShade{position:absolute;inset:0 0 auto 0;height:56%;background:linear-gradient(#000 8%,rgba(0,0,0,.72) 42%,rgba(0,0,0,0));opacity:0;transition:opacity .6s}
+#fx.shade #fxShade{opacity:1}
+#fxLogo{position:absolute;left:0;right:0;top:19%;display:flex;justify-content:center;visibility:hidden}
+#fx.logo #fxLogo{visibility:visible}
+.dashL{position:relative;white-space:nowrap;font:400 13.4vw/1 "Archivo Black","Bricolage Grotesque",sans-serif;color:#86c45a;letter-spacing:-.02em;padding-left:.92em;transform:skewX(-12deg);transform-origin:50% 100%}
+.dashL.sm{font-size:7.7vw}
+@media (min-width:560px){.dashL{font-size:75px}.dashL.sm{font-size:43px}}
+.dashL i{position:absolute;left:0;height:.125em;border-radius:.07em;background:#86c45a;transform-origin:100% 50%}
+.dashL i:nth-child(1){top:.15em;width:.75em}.dashL i:nth-child(2){top:.44em;left:.25em;width:.5em;opacity:.7}.dashL i:nth-child(3){top:.73em;left:.45em;width:.3em;opacity:.45}
+.dashL u{display:block;height:.15em;border-radius:.08em;background:#eef1e4;margin-top:.18em;text-decoration:none;transform-origin:0 50%}
+.dashL b{font-weight:400;position:relative;display:inline-block}
+.dashL b::before,.dashL b::after{content:attr(data-t);position:absolute;left:0;top:0;opacity:0;pointer-events:none}
+#fx.logo .dashL{animation:dashRun .82s cubic-bezier(.2,.7,.2,1) both}
+#fx.logo .dashL i{animation:dashBar .7s ease-out both}
+#fx.logo .dashL u{animation:grow .3s .56s cubic-bezier(.2,.8,.2,1) both}
+#fx.logo .dashL b::before{animation:dashTrail .62s ease-out both}
+#fx.logo .dashL b::after{animation:dashTrail2 .62s ease-out both}
+@keyframes dashRun{0%{transform:translateX(-140vw) skewX(-34deg)}44%{transform:translateX(6.5vw) skewX(-22deg)}73%{transform:translateX(-1.3vw) skewX(-2deg)}100%{transform:translateX(0) skewX(-12deg)}}
+@keyframes dashBar{0%{transform:scaleX(4.2)}50%{transform:scaleX(2.2)}100%{transform:scaleX(1)}}
+@keyframes dashTrail{0%{opacity:.34;transform:translateX(-.5em)}60%{opacity:.2;transform:translateX(-.18em)}100%{opacity:0;transform:none}}
+@keyframes dashTrail2{0%{opacity:.18;transform:translateX(-1em)}60%{opacity:.1;transform:translateX(-.36em)}100%{opacity:0;transform:none}}
+#fxSkip{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(14,20,16,.55);color:#eef1e4;border:1px solid rgba(238,241,228,.28);border-radius:999px;padding:9px 20px;font:600 15px var(--body,inherit);min-height:0;width:auto}
+.banner{background:var(--warnsoft);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;display:none}
+
+.enter .list>*,.enter .card,.enter .strip{animation:rise .32s both}
+.enter .list>*:nth-child(2){animation-delay:30ms}.enter .list>*:nth-child(3){animation-delay:60ms}.enter .list>*:nth-child(4){animation-delay:90ms}.enter .list>*:nth-child(5){animation-delay:120ms}.enter .list>*:nth-child(6){animation-delay:150ms}.enter .list>*:nth-child(n+7){animation-delay:180ms}
+.enter .bar::after{animation:grow .7s .15s both}
+.bump{animation:bump .35s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bump{40%{transform:scale(1.06)}}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(111,211,167,0)}100%{box-shadow:0 0 0 0 rgba(111,211,167,0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1 id="appName" class="dashL hd" aria-label="Da Run"><i></i><i></i><i></i><b>DA RUN</b></h1><span id="sync">Connecting…</span></header>
+  <div class="banner" id="banner"></div>
+
+  <div id="top">
+    <div class="tools"><select id="runSel" aria-label="Shopping run"></select><button type="button" class="tbtn" id="runNew">+ New run</button></div>
+    <div class="card hero" id="cardRem">
+      <div class="l" id="cRemL">Remaining balance</div>
+      <div class="v" id="cRem">–</div>
+      <div class="meter" id="meter"><i id="mFill"></i></div>
+      <div class="hrow"><span id="mLabel"></span><span><span id="cStartL">Started with</span> <b id="cStart">–</b><button class="edit" id="editStart" type="button">Edit</button></span></div>
+    </div>
+    <div class="cards" id="sumInv">
+      <div class="card"><div class="l">Units on hand</div><div class="v" id="cUnits">–</div><div class="t" id="cUnitsSub"></div></div>
+      <div class="card"><div class="l">Avg price per unit</div><div class="v" id="cAvg">–</div><div class="t" id="cAvgSub"></div></div>
+    </div>
+    <div class="list kv" id="sumRun" hidden>
+      <div class="kvr"><span>Product bought</span><b id="cProd">–</b></div>
+      <div class="kvr tap" id="kvExp" role="button" tabindex="0"><span class="ch">Run expenses</span><b id="cExp">–</b></div>
+      <div class="kvr tap" id="kvBr" role="button" tabindex="0" hidden><span class="ch">Broker commissions</span><b id="cComm">–</b></div>
+      <div class="kvr tot"><span>Total spent</span><b id="cSpent">–</b></div>
+      <div class="kvr warn" id="kvOwed" hidden><span>Still to pay vendors</span><b id="cOwed">–</b></div>
+      <div class="kvr warn tap" id="kvBrOwed" role="button" tabindex="0" hidden><span class="ch">Still to pay brokers</span><b id="cBrOwed">–</b></div>
+      <div class="kvr tap est" id="kvTp" role="button" tabindex="0" hidden><span><span class="ch">TP estimate</span><small>Not counted in the run money</small></span><b id="cTp">–</b></div>
+    </div>
+  </div>
+
+  <div class="tabs"><button id="tInv" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Inventory</span></button><button id="tVen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 11 10 6 19 5c0 9-5 14-14 14z"/><path d="M5 19l8-8"/></svg><span>Run</span></button><button id="tConv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><span>Convert</span></button><button id="tSales"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.6 9.4C14.1 8.5 13.2 8 12 8c-1.5 0-2.6.8-2.6 2s1 1.7 2.6 2 2.7.8 2.7 2-1.2 2-2.7 2c-1.2 0-2.2-.5-2.7-1.4M12 6.4V8m0 8v1.6"/></svg><span>Sales</span></button><button id="tExp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 13v5a1 1 0 001 1h12a1 1 0 001-1v-5"/></svg><span>Export</span></button><button id="tGuide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zM12 6.5v13"/></svg><span>Guide</span><em class="dot" id="gDot" hidden></em></button></div>
+
+  <section id="vInv">
+    <div class="tools"><select id="vf" aria-label="Vendor"></select></div>
+    <div class="strip" id="vStats" hidden><div id="vStatsT"></div><button id="vEdit" type="button">Edit vendor</button></div>
+    <div class="tools"><input id="q" type="search" placeholder="Search items" autocomplete="off"><select id="sort"><option value="name">A to Z</option><option value="qty">Most units</option><option value="val">Highest value</option><option value="low">Lowest stock</option></select></div>
+    <div class="list" id="invList"></div>
+  </section>
+
+  <section id="vVen" hidden>
+    <div id="venMain">
+      <div class="strip" id="runClosed" hidden><div id="runClosedT"></div><span class="sbtns"><button type="button" id="runRecap">See recap</button><button type="button" id="runReopen">Reopen</button></span></div>
+      <div class="seg"><button type="button" id="segVen" class="on">Vendors</button><button type="button" id="segExp">Expenses</button><button type="button" id="segBr">Brokers</button><button type="button" id="segTp">TP</button></div>
+      <div class="list" id="venList"></div>
+      <div class="list" id="expList" hidden></div>
+      <div class="list" id="brList" hidden></div>
+      <div class="list" id="tpList" hidden></div>
+      <div class="acts" id="runEndWrap" hidden><button type="button" id="runEnd">End this run</button></div>
+      <div class="hint" id="runEndHint" hidden>Ending the run closes it out, so nothing more gets added to it. Nothing is deleted. Everything you locked for sale stays on the Sales tab.</div>
+    </div>
+    <div id="venDetail" hidden>
+      <div class="backrow"><button type="button" class="back" id="vdBack">‹ Back to the run</button><button type="button" class="back" id="vdEdit">Edit vendor</button></div>
+      <h2 id="vdName"></h2>
+      <div class="sub" id="vdRun"></div>
+      <div class="cards">
+        <div class="card"><div class="l">Total spent here</div><div class="v" id="vdSpent">–</div></div>
+        <div class="card" id="vdOwedCard"><div class="l">Still to pay</div><div class="v" id="vdOwed">–</div></div>
+        <div class="card"><div class="l">Units bought</div><div class="v" id="vdUnits">–</div></div>
+        <div class="card"><div class="l">Avg per unit</div><div class="v" id="vdAvg">–</div></div>
+      </div>
+      <div class="strip" id="vdBr" hidden><div id="vdBrT"></div><button type="button" id="vdBrSet">Add broker</button></div>
+      <div class="acts" id="vdPayWrap"><button type="button" id="vdPayAll" hidden>Mark all open orders paid</button></div>
+      <div class="list" id="vdOrders"></div>
+    </div>
+    <div id="ordDetail" hidden>
+      <button type="button" class="back" id="odBack">‹ Back to vendor</button>
+      <h2 id="odTitle"></h2>
+      <div class="card hero"><div class="l">Order total</div><div class="v" id="odTotal">–</div><div class="hrow"><span id="odMeta"></span></div></div>
+      <div class="list" id="odLines"></div>
+      <div class="acts"><button type="button" id="odCopy">Copy order</button><button type="button" class="pri" id="odPay">Mark paid</button></div>
+      <div class="acts"><button type="button" class="del" id="odDel">Delete order</button><button type="button" id="odConv">Convert for sale</button></div>
+    </div>
+  </section>
+
+  <section id="vConv" hidden>
+    <div class="tools"><select id="cvFilter" aria-label="Which items to convert"></select></div>
+    <div class="tools"><input id="cvQ" type="search" placeholder="Search by original or new name" autocomplete="off"></div>
+    <div class="strip" id="cvStrip" hidden><div id="cvStripT"></div><button type="button" id="cvLockAll">Lock all drafts</button></div>
+    <h3 class="sec">To convert</h3>
+    <div class="list" id="cvOpen"></div>
+    <h3 class="sec">Locked for sale</h3>
+    <div class="list" id="cvLocked"></div>
+  </section>
+
+  <section id="vExp" hidden>
+    <div class="card">
+      <label for="xWhat">What to send</label>
+      <select id="xWhat"><option value="inv">Inventory list</option><option value="stock">What I have left (new names and retail prices)</option><option value="conv">Conversion list (original and new names)</option><option value="pack">Packing list (vendor, name and quantity, no prices)</option><option value="man">Manifest for TP (names and quantities, no prices)</option><option value="sales">Sales log</option></select>
+      <div id="xPackOpts"><label for="xPack">Which run</label><select id="xPack"></select>
+        <label class="chk"><input type="checkbox" id="xPackNew" checked> Show the new sale name next to converted units</label></div>
+      <div id="xManOpts"><label for="xMan">Which load</label><select id="xMan"></select>
+        <label for="xManMode">What the manifest shows</label>
+        <select id="xManMode"><option value="list">The units by name, and I pick which ones go</option><option value="count">Just a count of units, bags and boxes</option></select>
+        <div id="xManPickWrap"><label class="chk"><input type="checkbox" id="xManNew" checked> Use the sale name for converted units</label>
+          <div class="hint">Tick the units that are going. Change the number if only part of one is going.</div>
+          <div id="xManPick"></div><button type="button" class="lnk" id="xManAll">Untick all</button></div>
+        <div id="xManUnitsWrap"><label for="xManUnits">Number of units</label><input id="xManUnits" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="two"><div><label for="xManBags">Bags</label><input id="xManBags" type="number" step="1" min="0" inputmode="numeric" placeholder="0"></div><div><label for="xManBoxes">Boxes</label><input id="xManBoxes" type="number" step="1" min="0" inputmode="numeric" placeholder="0"></div></div>
+        <button type="button" class="lnk" id="xManReset">Reset this manifest</button></div>
+      <div id="xConvOpts"><label for="xConvWhich">Which conversions</label><select id="xConvWhich"><option value="locked">Locked only</option><option value="all">Drafts and locked</option></select></div>
+      <div id="xInvOpts">
+        <div id="xVQ"><label for="xVen">Vendor</label><select id="xVen"></select>
+        <label for="xQty">Quantity to show</label>
+        <select id="xQty"><option value="hand">Units on hand</option><option value="bought">Units bought</option></select></div>
+        <label class="chk" id="xLeftWrap"><input type="checkbox" id="xLeft" checked> Show how much is left</label>
+        <label class="chk"><input type="checkbox" id="xStock" checked> Only items still in stock</label>
+      </div>
+      <label class="chk" id="xPriceWrap"><input type="checkbox" id="xPrice" checked> Include prices</label>
+      <label class="chk" id="xCostWrap"><input type="checkbox" id="xCost"> Include what you paid</label>
+      <label for="xText">Preview (this is what gets sent)</label>
+      <textarea id="xText" rows="14" readonly></textarea>
+      <div class="acts"><button type="button" class="pri" id="xCopy">Copy text</button><button type="button" id="xShare" hidden>Share</button><button type="button" id="xCsv" hidden>Download CSV</button></div>
+      <div class="hint" id="xHint">Copy the text and paste it into a message or email, or download a CSV that opens in Excel or Google Sheets.</div>
+    </div>
+    <div class="card" id="bkCard">
+      <div class="l">Backup</div>
+      <div class="hint" id="bkHint"></div>
+      <div class="acts"><button type="button" id="bkSave">Save a backup file</button><button type="button" id="bkLoad" hidden>Restore from a backup</button></div>
+      <div class="acts" id="bkMergeWrap" hidden><button type="button" id="bkMerge">Update from a teammate’s file</button></div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="card" id="fxCard">
+      <div class="l">Intro</div>
+      <label class="chk"><input type="checkbox" id="fxOn" checked> Play the intro when the app opens</label>
+      <div class="hint">Two intros take turns. It plays silent on open; tap Play it now to hear it.</div>
+      <div class="acts"><button type="button" id="fxNow">Play it now</button></div>
+    </div>
+  </section>
+
+  <section id="vGuide" hidden>
+    <div class="card"><div class="l">Guide</div><h2>How Da Run works</h2><div class="hint">Twelve short steps, in the order a run goes. Tap a step to open it. The button inside takes you to the right place.</div></div>
+    <details class="gd" open><summary><i>1</i>Start a run</summary><div class="gb"><ol><li>Tap <b>+ New run</b> at the top of the screen.</li><li>Pick the dates of the trip and type how much money you are taking.</li><li>The screen starts clean for the new run. Older runs stay in the run picker at the top, so you can always look back.</li></ol><button type="button" class="go" data-go="ven">Go to the Run tab</button></div></details>
+    <details class="gd"><summary><i>2</i>Add what you buy</summary><div class="gb"><ol><li>Tap <b>+ Add units</b>.</li><li>Pick a vendor you used before, or add a new one.</li><li>Type the name, how many units and the price per unit.</li><li>The big number at the top drops as you add, so you always know what is left.</li></ol><div class="tip">The Inventory tab shows everything you bought and how much was spent at each spot.</div><button type="button" class="go" data-go="ven:ven">Go add units</button></div></details>
+    <details class="gd"><summary><i>3</i>Pay the vendors</summary><div class="gb"><ol><li>On the Run tab, tap a vendor to see the orders from that spot.</li><li>Each order adds up what you owe there. Tap <b>+ New order</b> to start a fresh list for the same vendor.</li><li>Open an order and tap <b>Mark paid</b> when you hand over the money.</li></ol><div class="tip">Still to pay vendors, under the totals, shows what is still open.</div><button type="button" class="go" data-go="ven:ven">Open the vendors</button></div></details>
+    <details class="gd"><summary><i>4</i>Add run expenses</summary><div class="gb"><ol><li>On the Run tab, tap <b>Expenses</b>, then <b>+ Add expense</b>.</li><li>Use it for gas, food, rooms and anything else spent on the trip.</li><li>Expenses count in Total spent and in the cost per unit.</li></ol><button type="button" class="go" data-go="ven:exp">Open expenses</button></div></details>
+    <details class="gd"><summary><i>5</i>Set up brokers</summary><div class="gb"><ol><li>One broker for the whole run: tap <b>Brokers</b>, then <b>+ Add broker</b>. That broker is locked for every vendor.</li><li>A broker on certain vendors only: open the vendor and tap <b>Add broker</b>, or pick the broker when you add units.</li><li>The commission adds up per unit by itself and comes out of the run money.</li><li>Tap a broker to type what you have paid so far, or tap <b>Paid in full</b>.</li></ol><div class="tip">Still to pay brokers shows what you still owe them.</div><button type="button" class="go" data-go="ven:br">Open brokers</button></div></details>
+    <details class="gd"><summary><i>6</i>Track TP</summary><div class="gb"><ol><li>On the Run tab, tap <b>TP</b>, then <b>+ Add TP</b>, and set the price per unit.</li><li>When you add units, pick which TP is carrying them.</li><li>The estimate keeps a running count. It is never taken out of the run money.</li><li>You can have more than one TP company on the same run.</li></ol><div class="tip">Send each TP its manifest from the Export tab. Tick the units that are going, or send just a count of units, bags and boxes. It never shows prices.</div><button type="button" class="go" data-go="ven:tp">Open TP</button></div></details>
+    <details class="gd"><summary><i>7</i>Convert for sale</summary><div class="gb"><ol><li>The Convert tab lists the units from the run you are on.</li><li>Tap a unit, type the sale name and the retail price per unit.</li><li>Not changing the name? Tap <b>Keep the same name</b>.</li><li><b>Save draft</b> keeps it for later. <b>Lock in</b> puts it on the Sales tab under the sale name.</li></ol><div class="tip">Lists you send out can show both names, so your team knows what the unit used to be called.</div><button type="button" class="go" data-go="conv">Go to Convert</button></div></details>
+    <details class="gd"><summary><i>8</i>Record sales</summary><div class="gb"><ol><li>Tap <b>+ Record sale</b> and pick the unit.</li><li>Choose how much was sold: a whole unit, or ⅛, ¼, ½ or ¾.</li><li>Type the price. Tap a sale later if the price changed.</li><li>The Sales tab always shows what is left of each unit, fractions included.</li></ol><button type="button" class="go" data-go="sales">Go to Sales</button></div></details>
+    <details class="gd"><summary><i>9</i>Send lists</summary><div class="gb"><ol><li>Open the Export tab and choose what to send.</li><li><b>What I have left</b> is the list for buyers: sale names and retail prices.</li><li><b>Packing list</b> is for whoever seals and packages. <b>Manifest</b> is for TP. Neither one shows prices.</li><li>Tap <b>Copy text</b> or <b>Share</b>, or download a CSV file for a spreadsheet.</li></ol><button type="button" class="go" data-go="exp">Go to Export</button></div></details>
+    <details class="gd"><summary><i>10</i>End the run</summary><div class="gb"><ol><li>When the trip is done, open the Run tab and tap <b>End this run</b> two times.</li><li>You get the celebration and then the recap with every number for the run.</li><li>Nothing is deleted. Everything you locked for sale stays on the Sales tab.</li><li>Tap <b>+ New run</b> when you are ready for the next one.</li></ol><button type="button" class="go" data-go="ven">Go to the Run tab</button></div></details>
+    <details class="gd"><summary><i>11</i>Back up and share with your team</summary><div class="gb"><ol><li>Open the Export tab and tap <b>Save a backup file</b>. Keep the file somewhere safe.</li><li>To update a teammate, send them your backup file.</li><li>In the app on their phone they tap <b>Update from a teammate’s file</b>. It adds what is new and keeps what they already had.</li><li><b>Restore from a backup</b> replaces everything on the phone with the file.</li></ol><button type="button" class="go" data-go="exp">Go to Backup</button></div></details>
+    <details class="gd"><summary><i>12</i>Put it on your phone</summary><div class="gb"><ol><li>iPhone: open the app link in Safari, tap the Share button, then <b>Add to Home Screen</b>.</li><li>Android: open the link in Chrome, tap the menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li><li>After the first open it works with no signal.</li><li>Your numbers stay on your phone. Nothing is sent anywhere.</li></ol></div></details>
+  </section>
+
+  <section id="vSales" hidden>
+    <div class="cards">
+      <div class="card"><div class="l">Units sold</div><div class="v" id="sUnits">–</div></div>
+      <div class="card"><div class="l">Sales revenue</div><div class="v" id="sRev">–</div></div>
+      <div class="card"><div class="l">Profit</div><div class="v" id="sProfit">–</div><div class="t" id="sProfitSub"></div></div>
+      <div class="card"><div class="l">Cash position</div><div class="v" id="sCash">–</div></div>
+      <div class="card"><div class="l">Avg sold per unit</div><div class="v" id="sAvg">–</div></div>
+      <div class="card"><div class="l">Avg profit per unit</div><div class="v" id="sAvgP">–</div></div>
+    </div>
+    <div class="sechead"><h3 class="sec">Sales inventory</h3><button type="button" class="back" id="stockSend">Send this list ›</button></div>
+    <div class="list" id="stockList"></div>
+    <h3 class="sec">Sales log</h3>
+    <div class="list" id="salesList"></div>
+  </section>
+</main>
+
+<button class="fab" id="fab">+ Add units</button>
+<div id="toast" popover="manual"></div>
+<div id="fx" hidden>
+  <video id="fxV" playsinline preload="auto"></video>
+  <div id="fxShade"></div>
+  <div id="fxLogo"><div class="dashL" id="fxWord"><i></i><i></i><i></i><b id="fxTxt" data-t="DA RUN">DA RUN</b><u></u></div></div>
+  <button type="button" id="fxSkip">Skip</button>
+</div>
+
+<dialog id="dItem"><form method="dialog" id="fItem">
+  <h2 id="dItemT">Add units</h2>
+  <div id="iVenWrap"><label for="iVen">Vendor</label><select id="iVen"></select>
+  <div id="iNewWrap"><label for="iNewVen">New vendor name</label><input id="iNewVen" autocomplete="off"></div></div>
+  <div id="iBrWrap"><label for="iBr">Broker</label><div class="ro" id="iBrLock"></div>
+    <div id="iBrPick"><select id="iBr"></select>
+    <div id="iBrNew"><label for="iBrName">New broker name</label><input id="iBrName" autocomplete="off" list="brNames"><label for="iBrRate">Commission per unit</label><input id="iBrRate" type="number" step="0.01" min="0" inputmode="decimal"></div></div></div>
+  <label for="iName">Name</label><input id="iName" required autocomplete="off">
+  <div class="two">
+    <div><label for="iQty">Quantity bought</label><div class="step"><button type="button" data-for="iQty" data-step="-1" aria-label="One less">−</button><input id="iQty" type="number" step="any" min="0" inputmode="decimal" required><button type="button" data-for="iQty" data-step="1" aria-label="One more">+</button></div></div>
+    <div><label for="iPrice">Price each</label><input id="iPrice" type="number" step="0.01" min="0" inputmode="decimal" required></div>
+  </div>
+  <div class="line"><span id="iLineT">Line total</span><b id="iLine">$0.00</b></div>
+  <div id="iTpWrap"><label for="iTp">TP</label><select id="iTp"></select></div>
+  <label class="chk"><input type="checkbox" id="iStar"> Starred</label>
+  <div class="hint" id="iHint"></div>
+  <div class="acts"><button type="button" class="del" id="iDel">Delete</button><button type="button" id="iSell">Record sale</button><button type="button" id="iCancel">Cancel</button><button type="button" id="iNext">Save and add next</button><button type="submit" class="pri">Save</button></div>
+</form></dialog>
+
+<dialog id="dSale"><form method="dialog" id="fSale">
+  <h2 id="dSaleT">Record sale</h2>
+  <label for="sItem">Item</label><select id="sItem" required></select>
+  <label for="sQty">How much was sold (in units)</label>
+  <div class="step"><button type="button" data-for="sQty" data-step="-1" aria-label="One less">−</button><input id="sQty" type="number" step="any" min="0" inputmode="decimal" required><button type="button" data-for="sQty" data-step="1" aria-label="One more">+</button></div>
+  <div class="chips" id="sChips"><button type="button" data-q="0.125" aria-label="One eighth">⅛</button><button type="button" data-q="0.25" aria-label="One quarter">¼</button><button type="button" data-q="0.5" aria-label="One half">½</button><button type="button" data-q="0.75" aria-label="Three quarters">¾</button><button type="button" data-q="1" aria-label="One whole unit">1</button></div>
+  <div class="two">
+    <div><label for="sPrice">Price per full unit</label><input id="sPrice" type="number" step="any" min="0" inputmode="decimal"></div>
+    <div><label for="sTotal">Total for this sale</label><input id="sTotal" type="number" step="any" min="0" inputmode="decimal"></div>
+  </div>
+  <div class="hint" id="sHint"></div>
+  <div class="acts"><button type="button" class="del" id="sDel">Delete</button><button type="button" id="sCancel">Cancel</button><button type="submit" class="pri">Save sale</button></div>
+</form></dialog>
+
+<dialog id="dConv"><form method="dialog" id="fConv">
+  <h2 id="dConvT">Convert for sale</h2>
+  <label for="kName">Original name</label><div class="ro" id="kOrig"></div>
+  <label for="kName">Sale name</label><input id="kName" autocomplete="off">
+  <button type="button" class="lnk" id="kSame">Keep the same name</button>
+  <label for="kRetail">Retail price per unit</label><input id="kRetail" type="number" step="0.01" min="0" inputmode="decimal">
+  <div class="line"><span id="kLineT">Markup per unit</span><b id="kLine">$0.00</b></div>
+  <div class="hint" id="kHint"></div>
+  <div class="acts"><button type="button" class="del" id="kClear">Remove</button><button type="button" id="kCancel">Cancel</button><button type="button" id="kDraft">Save draft</button><button type="submit" class="pri" id="kLock">Lock in</button></div>
+</form></dialog>
+
+<dialog id="dVen"><form method="dialog" id="fVen">
+  <h2 id="dVenT">Add vendor</h2>
+  <label for="vName">Vendor name</label><input id="vName" required autocomplete="off">
+  <div class="hint" id="vHint"></div>
+  <div class="acts"><button type="button" class="del" id="vDel">Delete</button><button type="button" id="vCancel">Cancel</button><button type="submit" class="pri">Save</button></div>
+</form></dialog>
+
+<dialog id="dRun"><form method="dialog" id="fRun">
+  <h2 id="dRunT">New run</h2>
+  <div class="two">
+    <div><label for="rStart">First day</label><input id="rStart" type="date" required></div>
+    <div><label for="rEnd">Last day</label><input id="rEnd" type="date" required></div>
+  </div>
+  <label for="rBudget">How much money for this run</label><input id="rBudget" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" required>
+  <div class="hint" id="rHint"></div>
+  <div class="acts"><button type="button" class="del" id="rDel">Delete</button><button type="button" id="rCancel">Cancel</button><button type="submit" class="pri">Save</button></div>
+</form></dialog>
+
+<dialog id="dExp"><form method="dialog" id="fExp">
+  <h2 id="dExpT">Add expense</h2>
+  <label for="eName">What was it for</label><input id="eName" required autocomplete="off">
+  <div class="two">
+    <div><label for="eAmt">Amount</label><input id="eAmt" type="number" step="0.01" min="0" inputmode="decimal" required></div>
+    <div><label for="eDate">Date</label><input id="eDate" type="date" required></div>
+  </div>
+  <div class="hint" id="eHint"></div>
+  <div class="acts"><button type="button" class="del" id="eDel">Delete</button><button type="button" id="eCancel">Cancel</button><button type="submit" class="pri">Save</button></div>
+</form></dialog>
+
+<dialog id="dBr"><form method="dialog" id="fBr">
+  <h2 id="dBrT">Add broker</h2>
+  <label for="brName">Broker</label><input id="brName" required autocomplete="off" list="brNames"><datalist id="brNames"></datalist>
+  <label for="brRate">Commission per unit</label><input id="brRate" type="number" step="0.01" min="0" inputmode="decimal" required>
+  <label for="brScope">Gets paid on</label><select id="brScope"><option value="run">The whole run, locked for every vendor</option><option value="vendors">Only certain vendors</option></select>
+  <div id="brVens"></div>
+  <div class="line"><span id="brLineT">Commission</span><b id="brLine">$0.00</b></div>
+  <div id="brPaidWrap">
+    <label for="brPaid">Paid so far</label>
+    <div class="inl"><input id="brPaid" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"><button type="button" id="brPaidAll">Paid in full</button></div>
+    <div class="line"><span id="brOweT">Still to pay</span><b id="brOwe">$0.00</b></div>
+  </div>
+  <div class="hint" id="brHint"></div>
+  <div class="acts"><button type="button" class="del" id="brDel">Delete</button><button type="button" id="brCancel">Cancel</button><button type="submit" class="pri">Save</button></div>
+</form></dialog>
+
+<dialog id="dDone">
+  <div class="confetti" id="dnConf"></div>
+  <div class="l">Run complete</div>
+  <h2>That’s a wrap. Nice work.</h2>
+  <div class="when" id="dnWhen"></div>
+  <div class="dnBig" id="dnBig">0</div>
+  <div class="cap" id="dnCap"></div>
+  <div class="list kv" id="dnStats"></div>
+  <div class="hint">Nothing was deleted. Everything you locked for sale is still on the Sales tab.</div>
+  <div class="acts"><button type="button" id="dnCopy">Copy recap</button><button type="button" class="pri" id="dnOk">Done</button></div>
+</dialog>
+
+<dialog id="dVB"><form method="dialog" id="fVB">
+  <h2 id="dVBT">Broker for this vendor</h2>
+  <label for="vbSel">Broker</label><select id="vbSel"></select>
+  <div id="vbNew"><label for="vbName">New broker name</label><input id="vbName" autocomplete="off" list="brNames"><label for="vbRate">Commission per unit</label><input id="vbRate" type="number" step="0.01" min="0" inputmode="decimal"></div>
+  <div class="hint" id="vbHint"></div>
+  <div class="acts"><button type="button" id="vbCancel">Cancel</button><button type="submit" class="pri">Save</button></div>
+</form></dialog>
+
+<dialog id="dTp"><form method="dialog" id="fTp">
+  <h2 id="dTpT">Add TP</h2>
+  <label for="tName">TP company</label><input id="tName" required autocomplete="off" list="tNames"><datalist id="tNames"></datalist>
+  <label for="tPrice">Price per unit</label><input id="tPrice" type="number" step="0.01" min="0" inputmode="decimal" required>
+  <label class="chk" id="tAllWrap"><input type="checkbox" id="tAll"> <span id="tAllT"></span></label>
+  <div class="line"><span id="tLineT">Estimate</span><b id="tLine">$0.00</b></div>
+  <div class="hint" id="tHint"></div>
+  <div class="acts"><button type="button" class="del" id="tDel">Delete</button><button type="button" id="tMan">Manifest</button><button type="button" id="tCancel">Cancel</button><button type="submit" class="pri">Save</button></div>
+</form></dialog>
+
+<dialog id="dStart"><form method="dialog" id="fStart">
+  <h2>Starting balance</h2>
+  <label for="bVal">Amount</label><input id="bVal" type="number" step="0.01" inputmode="decimal" required>
+  <div class="acts"><button type="button" id="bCancel">Cancel</button><button type="submit" class="pri">Save</button></div>
+</form></dialog>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+  var num=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+  var db=null, items=[], sales=[], vendors=[], orders=[], runs=[], expenses=[], tps=[], justTp=null, lastTp=null, brokers=[], curRun, justRun=null, justVen=null, rSeg='ven', isLocal=false, vView={mode:'list',id:null,vid:null}, justCreated=null, vFilter='all', startBal=0, loaded={items:false,sales:false,settings:false,vendors:false,orders:false,runs:false,expenses:false,tps:false,brokers:false};
+  var editing=null, tab='inv';
+
+  function newId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+  function toast(m){
+    var t=$('toast');t.textContent=m;
+    /* Shown as a popover so it sits above an open dialog instead of behind it. */
+    try{if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}}catch(e){}
+    t.style.display='block';clearTimeout(toast.t);
+    toast.t=setTimeout(function(){t.style.display='none';try{if(t.hidePopover&&t.matches(':popover-open'))t.hidePopover()}catch(e){}},3200);
+  }
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+  var FR={1:'⅛',2:'¼',3:'⅜',4:'½',5:'⅝',6:'¾',7:'⅞'};
+  function qf(x){
+    x=+x||0;var e=Math.round(x*8);
+    if(Math.abs(x*8-e)>1e-6)return num.format(x);
+    var neg=e<0;e=Math.abs(e);var w=Math.floor(e/8),f=e%8;
+    return (neg?'-':'')+(f?(w?num.format(w)+' ':'')+FR[f]:num.format(w));
+  }
+  var qfmt={format:qf};
+  function disp(it){return it.locked&&it.saleName?it.saleName:it.name}
+  function itemDoc(it,over){
+    var d={name:it.name,qty:it.qty,price:it.price,star:!!it.star,vendorId:it.vendorId||'',orderId:it.orderId||'',created:it.created||Date.now()};
+    if(it.runId)d.runId=it.runId;
+    if(it.tpId)d.tpId=it.tpId;
+    if(it.saleName){d.saleName=it.saleName;d.retail=it.retail||0;d.locked=!!it.locked;if(it.lockedAt)d.lockedAt=it.lockedAt}
+    if(over)Object.keys(over).forEach(function(k){if(over[k]===undefined)delete d[k];else d[k]=over[k]});
+    return d;
+  }
+  var reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* Opening and celebration clips. Two scenes take turns; the celebration uses the scene of the last intro shown.
+     Clips are fetched as blobs so they play offline, from the home screen app and inside a shared page alike. */
+  var FX={intro:['media/intro-a.mp4','media/intro-b.mp4'],cele:['media/celebrate-a.mp4','media/celebrate-b.mp4']},fxBusy=false,fxScene=0,fxBlob={},fxWait={},fxStop=null;
+  /* Clips already in memory start in the same instant as the tap that asked for them, which is what lets them play with sound. */
+  function fxLoad(src){
+    return fxWait[src]||(fxWait[src]=fetch(src).then(function(r){if(!r.ok)throw new Error('missing');return r.blob()}).then(function(b){fxBlob[src]=b;return b}).catch(function(e){delete fxWait[src];throw e}));
+  }
+  function fxWarm(){FX.intro.concat(FX.cele).forEach(function(x){fxLoad(x).catch(function(){})})}
+  function fxGet(k){try{return localStorage.getItem('kova.fx.'+k)}catch(e){return null}}
+  function fxSet(k,v){try{localStorage.setItem('kova.fx.'+k,v)}catch(e){}}
+  function fxNext(){var n=fxGet('n');n=n==null?Math.floor(Math.random()*2):(+n||0)%2;fxSet('n',String((n+1)%2));fxScene=n;return n}
+  function playFx(src,o){
+    return new Promise(function(res){
+      if(reduce||fxBusy){res(false);return}
+      fxBusy=true;
+      var box=$('fx'),v=$('fxV'),w=$('fxWord'),tx=$('fxTxt'),fin=false,started=false,url='',hold=null;
+      tx.textContent=o.text;tx.setAttribute('data-t',o.text);w.className='dashL'+(o.small?' sm':'');
+      box.className='';box.hidden=false;
+      function end(ok){
+        if(fin)return;fin=true;clearTimeout(giveUp);clearTimeout(hold);
+        res(ok);box.classList.add('out');
+        fxStop=null;
+        setTimeout(function(){box.hidden=true;box.className='';v.ontimeupdate=v.onended=v.onerror=v.onplaying=null;try{v.pause()}catch(e){}v.removeAttribute('src');try{v.load()}catch(e){}if(url)URL.revokeObjectURL(url);fxBusy=false},480);
+      }
+      fxStop=function(){end(false)};
+      var giveUp=setTimeout(function(){if(!started)end(false)},o.wait||4000);
+      $('fxSkip').onclick=function(e){e.stopPropagation();end(started)};
+      box.onclick=function(){if(started)end(true)};
+      try{if(document.fonts&&document.fonts.load)document.fonts.load('400 40px "Archivo Black"')}catch(e){}
+      function go(b){
+        if(fin)return;
+        url=URL.createObjectURL(b);v.src=url;v.muted=!o.sound;v.playsInline=true;
+        /* Checked every frame so the logo lands on the swoosh in the clip's sound, not up to a quarter second late. */
+        function mark(){var t=v.currentTime;if(t>=o.shadeAt)box.classList.add('shade');if(t>=o.logoAt)box.classList.add('logo')}
+        function frame(){if(fin)return;mark();if(!box.classList.contains('logo'))requestAnimationFrame(frame)}
+        v.onplaying=function(){if(started)return;started=true;clearTimeout(giveUp);box.classList.add('on');requestAnimationFrame(frame)};
+        v.ontimeupdate=mark;
+        v.onended=function(){box.classList.add('shade','logo');hold=setTimeout(function(){end(true)},o.hold)};
+        v.onerror=function(){end(false)};
+        var pr=v.play();
+        if(pr&&pr.catch)pr.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){end(false)})});
+      }
+      if(fxBlob[src])go(fxBlob[src]);else fxLoad(src).then(go).catch(function(){end(false)});
+    });
+  }
+  function playIntro(sound){return playFx(FX.intro[fxNext()],{text:'DA RUN',shadeAt:3.7,logoAt:4.2,hold:1900,sound:!!sound})}
+  /* When the intro lifts, the numbers on the first screen count up from zero. */
+  function countUp(){try{['cRem','cUnits','cAvg','cProd','cExp','cSpent'].forEach(function(i){var e=$(i);if(e&&e._v)e._v=0});renderSummary()}catch(e){}}
+  if(fxGet('off')!=='1')playIntro(false).then(function(ok){if(ok)countUp();setTimeout(fxWarm,800)});else setTimeout(fxWarm,2500);
+  function setNum(id,val,fmt){
+    var e=$(id),from=e._v;e._v=val;
+    if(reduce||from==null||from===val||!isFinite(from)||!isFinite(val)){e.textContent=fmt.format(val);return}
+    cancelAnimationFrame(e._raf);
+    var t0=performance.now(),whole=Number.isInteger(from)&&Number.isInteger(val);
+    function step(t){var k=Math.min(1,(t-t0)/480);k=1-Math.pow(1-k,3);var x=from+(val-from)*k;e.textContent=fmt.format(whole?Math.round(x):x);if(k<1)e._raf=requestAnimationFrame(step)}
+    e._raf=requestAnimationFrame(step);
+    e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');
+  }
+  function soldMap(){var m={};sales.forEach(function(s){m[s.itemId]=(m[s.itemId]||0)+(+s.qty||0)});return m}
+  function onHand(it,sm){return (+it.qty||0)-((sm||soldMap())[it.id]||0)}
+
+  function vendorOf(it){return vendors.find(function(v){return v.id===it.vendorId})||null}
+  function stats(list){var sm=soldMap(),spent=0,bought=0,oh=0;list.forEach(function(it){spent+=it.qty*it.price;bought+=it.qty;oh+=onHand(it,sm)});return {spent:spent,bought:bought,units:oh,avg:bought?spent/bought:0}}
+  function getOrder(id){
+    var o=orders.find(function(x){return x.id===id});
+    if(!o&&justCreated&&justCreated.o.id===id&&Date.now()-justCreated.at<8000)o=justCreated.o;
+    return o||null;
+  }
+  function orderLines(oid){return items.filter(function(it){return it.orderId===oid})}
+  function orderTotal(oid){return orderLines(oid).reduce(function(a,it){return a+it.qty*it.price},0)}
+  function toInput(ms){var d=new Date(ms||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function fromInput(v){var p=String(v).split('-');return new Date(+p[0],+p[1]-1,+p[2],12).getTime()}
+  function fmtRange(a,b){
+    if(toInput(a)===toInput(b))return fmtDate(a);
+    var da=new Date(a),d2=new Date(b);
+    return (da.getFullYear()===d2.getFullYear()?da.toLocaleDateString(undefined,{month:'short',day:'numeric'}):fmtDate(a))+' – '+fmtDate(b);
+  }
+  function runSorted(){return runs.slice().sort(function(a,b){return (b.start||0)-(a.start||0)||(b.created||0)-(a.created||0)})}
+  function runById(id){
+    if(!id)return null;
+    var r=runs.find(function(x){return x.id===id});
+    if(!r&&justRun&&justRun.id===id)r=justRun;
+    return r||null;
+  }
+  function runName(r){return 'Run · '+fmtRange(r.start,r.end)}
+  function runLabel(id){var r=runById(id);return r?runName(r):'Before runs'}
+  function itemRunId(it){var o=getOrder(it.orderId),rid=(o&&o.runId)||it.runId||'';return runById(rid)?rid:''}
+  function hasLegacy(){
+    return items.some(function(it){return !itemRunId(it)})||expenses.some(function(e){return !runById(e.runId)})||orders.some(function(o){return !runById(o.runId)})||tps.some(function(t){return !runById(t.runId)})||brokers.some(function(b){return !runById(b.runId)});
+  }
+  /* The scope is what the screen is showing: one run, everything from before runs existed, or all of it. */
+  function getScope(){
+    if(curRun==='all'){if(runs.length+(hasLegacy()?1:0)>1)return {kind:'all'}}
+    else if(curRun==='legacy'){if(!runs.length||hasLegacy())return {kind:'legacy'}}
+    var rs=runSorted(),r=(curRun!=='all'&&curRun!=='legacy'&&runById(curRun))||rs.filter(function(x){return !x.closed})[0]||rs[0]||null;
+    return r?{kind:'run',run:r}:{kind:'legacy'};
+  }
+  function scopeLabel(sc){return sc.kind==='run'?runName(sc.run):sc.kind==='all'?'All runs':hasLegacy()?'Before runs':'No run yet'}
+  function itemIn(it,sc){if(sc.kind==='all')return true;var rid=itemRunId(it);return sc.kind==='run'?rid===sc.run.id:!rid}
+  function orderIn(o,sc){return sc.kind==='all'||(sc.kind==='run'?o.runId===sc.run.id:!runById(o.runId))}
+  function expIn(e,sc){return sc.kind==='all'||(sc.kind==='run'?e.runId===sc.run.id:!runById(e.runId))}
+  /* TP is transport. Each TP company has a price per unit and counts the units put on it. It is an estimate only and never touches the run money. */
+  function tpIn(t,sc){return sc.kind==='all'||(sc.kind==='run'?t.runId===sc.run.id:!runById(t.runId))}
+  function tpById(id){if(!id)return null;return tps.find(function(t){return t.id===id})||(justTp&&justTp.id===id?justTp:null)}
+  function tpUnits(t){return items.reduce(function(a,it){return a+(it.tpId===t.id?it.qty:0)},0)}
+  function tpTotal(sc){return tps.filter(function(t){return tpIn(t,sc)}).reduce(function(a,t){return a+tpUnits(t)*t.price},0)}
+  function tpFree(sc){return items.filter(function(it){return itemIn(it,sc)&&!tpById(it.tpId)})}
+  /* A broker earns a set amount per unit bought, either on every unit of the run or only on units from certain vendors. Commission is real spending and comes out of the run money. */
+  function brIn(b,sc){return sc.kind==='all'||(sc.kind==='run'?b.runId===sc.run.id:!runById(b.runId))}
+  function brCovers(b,it){
+    var rid=itemRunId(it);
+    if(runById(b.runId)?rid!==b.runId:!!rid)return false;
+    return b.scope!=='vendors'||(!!it.vendorId&&b.vendorIds.indexOf(it.vendorId)>-1);
+  }
+  /* A run has either one broker locked for every vendor, or brokers set vendor by vendor. */
+  function runBroker(runId){return brokers.find(function(b){return b.runId===runId&&b.scope!=='vendors'})||null}
+  function venBroker(runId,vid){return vid?brokers.find(function(b){return b.runId===runId&&b.scope==='vendors'&&b.vendorIds.indexOf(vid)>-1})||null:null}
+  function brDoc(b,over){
+    var d={runId:b.runId||'',name:b.name,rate:b.rate,scope:b.scope,vendorIds:b.vendorIds.slice(),created:b.created||Date.now(),paid:+b.paid||0};
+    if(over)Object.keys(over).forEach(function(k){d[k]=over[k]});
+    return d;
+  }
+  /* Saves a broker and updates the copy in memory straight away, so the next form opened shows it before the saved data comes back. */
+  async function putBroker(id,d){
+    if(!await safe(function(){return db.doc('brokers/'+id).set(d)}))return false;
+    var loc={id:id,runId:d.runId,name:d.name,rate:d.rate,scope:d.scope,vendorIds:d.vendorIds.slice(),created:d.created,paid:+d.paid||0},i=brokers.findIndex(function(x){return x.id===id});
+    if(i>-1)brokers[i]=loc;else brokers.push(loc);
+    return true;
+  }
+  function fillBrNames(){
+    var dlst=$('brNames'),seen={};dlst.textContent='';
+    brokers.forEach(function(x){var k=x.name.toLowerCase();if(seen[k])return;seen[k]=1;var o=document.createElement('option');o.value=x.name;dlst.appendChild(o)});
+  }
+  function brPastRate(name){
+    var n=String(name).trim().toLowerCase(),past=brokers.filter(function(x){return x.name.toLowerCase()===n}).sort(function(a,b){return (b.created||0)-(a.created||0)})[0];
+    return past?past.rate:null;
+  }
+  function fillBrSel(sel,runId,vid){
+    sel.textContent='';
+    function opt(v,t){var o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)}
+    opt('','No broker');
+    brokers.filter(function(b){return b.runId===runId&&b.scope==='vendors'}).sort(function(a,b){return (a.created||0)-(b.created||0)}).forEach(function(b){opt(b.id,b.name+' · '+money.format(b.rate)+' per unit')});
+    opt('__new','+ New broker…');
+    var cur=venBroker(runId,vid);sel.value=cur?cur.id:'';
+  }
+  function brChoiceBad(choice,name,rateS){
+    if(choice!=='__new')return '';
+    if(!name)return 'Type the broker’s name.';
+    if(rateS===''||!(+rateS>=0))return 'Enter the broker’s commission per unit.';
+    return '';
+  }
+  async function setVendorBroker(runId,vid,choice,name,rate){
+    var cur=venBroker(runId,vid);
+    if(choice===(cur?cur.id:''))return true;
+    var mine=brokers.filter(function(b){return b.runId===runId&&b.scope==='vendors'}),target=null;
+    if(choice==='__new')target=mine.find(function(b){return b.name.toLowerCase()===name.toLowerCase()})||null;
+    else if(choice)target=mine.find(function(b){return b.id===choice})||null;
+    var others=mine.filter(function(b){return b!==target&&b.vendorIds.indexOf(vid)>-1});
+    for(var i=0;i<others.length;i++){if(!await putBroker(others[i].id,brDoc(others[i],{vendorIds:others[i].vendorIds.filter(function(x){return x!==vid})})))return false}
+    if(choice==='__new'&&!target)return putBroker(newId('b'),{runId:runId,name:name,rate:rate,scope:'vendors',vendorIds:[vid],created:Date.now()});
+    if(target){
+      var over={};
+      if(target.vendorIds.indexOf(vid)<0)over.vendorIds=target.vendorIds.concat([vid]);
+      if(choice==='__new')over.rate=rate;
+      return putBroker(target.id,brDoc(target,over));
+    }
+    return true;
+  }
+  function brUnits(b){return items.reduce(function(a,it){return a+(brCovers(b,it)?it.qty:0)},0)}
+  function commTotal(sc){return brokers.filter(function(b){return brIn(b,sc)}).reduce(function(a,b){return a+brUnits(b)*b.rate},0)}
+  /* What is still owed to brokers: commission earned so far, less what was typed in as paid. */
+  function brOwed(sc){return brokers.filter(function(b){return brIn(b,sc)}).reduce(function(a,b){return a+Math.max(0,brUnits(b)*b.rate-(b.paid||0))},0)}
+  function expTotal(sc){return expenses.filter(function(e){return expIn(e,sc)}).reduce(function(a,e){return a+e.amount},0)}
+  function budgetOf(sc){
+    if(sc.kind==='run')return +sc.run.budget||0;
+    if(sc.kind==='legacy')return startBal;
+    return startBal+runs.reduce(function(a,r){return a+(+r.budget||0)},0);
+  }
+  function owedOf(vid,sc){return orders.filter(function(o){return o.status!=='paid'&&(vid==null||o.vendorId===vid)&&orderIn(o,sc)}).reduce(function(a,o){return a+orderTotal(o.id)},0)}
+  /* Adding anything needs a real run to put it on. With none yet, the New run form opens first and asks for the money. */
+  function runDocOf(r,over){
+    var d={start:r.start,end:r.end,budget:+r.budget||0,created:r.created||Date.now()};
+    if(r.closed){d.closed=true;d.closedAt=r.closedAt||Date.now()}
+    if(over)Object.keys(over).forEach(function(k){if(over[k]===undefined)delete d[k];else d[k]=over[k]});
+    return d;
+  }
+  function isClosed(sc){return sc.kind==='run'&&!!sc.run.closed}
+  var afterRun=null;
+  function useRun(cb){
+    var sc=getScope();
+    if(sc.kind==='run'&&!sc.run.closed)return sc.run;
+    var l=runSorted().filter(function(x){return !x.closed})[0];
+    if(l){curRun=l.id;renderAll();toast('Adding to '+runName(l));return l}
+    openRun(null,cb);return null;
+  }
+  function inFilter(it){
+    if(vFilter==='all')return true;
+    if(vFilter==='none')return !vendorOf(it);
+    return it.vendorId===vFilter;
+  }
+
+  function renderSummary(){
+    var sc=getScope(),pool=items.filter(function(it){return itemIn(it,sc)}),st=stats(pool),exp=expTotal(sc),comm=commTotal(sc),spent=st.spent+exp+comm,bud=budgetOf(sc),rem=bud-spent,ow=owedOf(null,sc);
+    renderRunBar(sc);
+    $('cRemL').textContent=isClosed(sc)?'Left over · run closed':sc.kind==='run'?'Left for this run':sc.kind==='all'?'Left across all runs':'Remaining balance';
+    setNum('cRem',rem,money);
+    $('cardRem').classList.toggle('neg',rem<0);
+    var pct=bud>0?spent/bud*100:0;
+    $('mFill').style.width=Math.max(0,Math.min(100,pct))+'%';
+    $('meter').classList.toggle('over',pct>100);
+    $('mLabel').textContent=bud>0?(pct>100?'Over by '+money.format(-rem):Math.round(pct)+'% spent'):sc.kind==='run'?'No money set for this run yet':sc.kind==='all'?'':hasLegacy()?'Set a starting balance':'Tap + New run to start';
+    $('cStartL').textContent=sc.kind==='run'?'Run money':sc.kind==='all'?'All money':'Started with';
+    $('cStart').textContent=money.format(bud);
+    $('editStart').style.display=sc.kind==='all'?'none':'';
+    $('editStart').textContent=sc.kind==='run'&&!(bud>0)?'Set':'Edit';
+    setNum('cUnits',st.units,qfmt);
+    $('cUnitsSub').textContent=st.bought?'of '+num.format(st.bought)+' bought':'';
+    setNum('cAvg',st.avg,money);
+    $('cAvgSub').textContent=exp+comm>0&&st.bought>0?money.format(spent/st.bought)+(comm>0?' with all costs':' with expenses'):'';
+    $('kvBr').hidden=!brokers.some(function(b){return brIn(b,sc)});$('cComm').textContent=money.format(comm);
+    setNum('cProd',st.spent,money);
+    setNum('cExp',exp,money);
+    setNum('cSpent',spent,money);
+    $('kvOwed').hidden=!(ow>0);$('cOwed').textContent=money.format(ow);
+    var bow=brOwed(sc);$('kvBrOwed').hidden=!(bow>0.004);$('cBrOwed').textContent=money.format(bow);
+    $('kvTp').hidden=!tps.some(function(t){return tpIn(t,sc)});$('cTp').textContent=money.format(tpTotal(sc));
+    /* The Sales tab counts everything, whichever run is picked. */
+    var all={kind:'all'},acomm=commTotal(all),aexp=expTotal(all)+acomm,arem=budgetOf(all)-stats(items).spent-aexp;
+    var su=0,rev=0,cost=0;
+    sales.forEach(function(s){su+=+s.qty||0;rev+=(+s.qty||0)*(+s.priceSold||0);cost+=(+s.qty||0)*(+s.cost||0)});
+    setNum('sUnits',su,qfmt);
+    setNum('sRev',rev,money);
+    setNum('sProfit',rev-cost,money);
+    $('sProfitSub').textContent=aexp>0?money.format(rev-cost-aexp)+(acomm>0?' after expenses and commissions':' after expenses'):'';
+    setNum('sCash',arem+rev,money);
+    setNum('sAvg',su?rev/su:0,money);
+    setNum('sAvgP',su?(rev-cost)/su:0,money);
+  }
+
+  function renderInv(){
+    var q=$('q').value.trim().toLowerCase(), sm=soldMap(), mode=$('sort').value;
+    var sc=getScope(),pool=items.filter(function(it){return itemIn(it,sc)});
+    renderVendorFilter();
+    var rows=pool.filter(function(it){return inFilter(it)&&(!q||String(it.name).toLowerCase().indexOf(q)>-1)});
+    var strip=$('vStats');
+    if(vFilter==='all'){strip.hidden=true}
+    else{
+      var fl=pool.filter(inFilter),st=stats(fl),v=vFilter==='none'?null:vendors.find(function(x){return x.id===vFilter});
+      strip.hidden=false;
+      var t=$('vStatsT');t.textContent='';
+      t.appendChild(el('b','',v?v.name:'No vendor'));
+      t.appendChild(el('div','',num.format(st.bought)+(st.bought===1?' unit':' units')+' · '+money.format(st.spent)+' spent'));
+      var vo_=v?owedOf(v.id,sc):0;
+      t.appendChild(el('div','',(st.bought?'Avg '+money.format(st.avg)+' per unit':'')+(vo_>0?(st.bought?' · ':'')+'To pay '+money.format(vo_):'')));
+      $('vEdit').style.display=v?'':'none';
+    }
+    rows.sort(function(a,b){
+      if(mode==='qty')return onHand(b,sm)-onHand(a,sm);
+      if(mode==='val')return (b.qty*b.price)-(a.qty*a.price);
+      if(mode==='low')return onHand(a,sm)-onHand(b,sm);
+      return String(a.name).localeCompare(String(b.name),undefined,{sensitivity:'base'});
+    });
+    var box=$('invList');box.textContent='';
+    if(!rows.length){box.appendChild(el('div','empty',loaded.items?(q?'No items match.':(vFilter==='all'?(sc.kind==='run'?'Nothing bought on this run yet. Tap + Add units.':'No units yet. Tap + Add units.'):'Nothing from this vendor here yet. Tap + Add units.')):'Loading…'));return}
+    var grouped=vFilter==='all'&&vendors.length>0;
+    function drawRow(it){
+      var oh=onHand(it,sm), sold=(sm[it.id]||0);
+      var row=el('div','row');
+      var left=el('div');
+      var n=el('div','n',it.name); if(it.star){var s=el('span','star',' ★');n.appendChild(s)}
+      left.appendChild(n);
+      var sub=el('div','s','');
+      var vv=vendorOf(it);
+      if(vv&&vFilter==='all'&&!grouped){sub.appendChild(el('span','vtag',vv.name));sub.appendChild(document.createTextNode(' · '))}
+      sub.appendChild(el('span',oh<=0?'out':'',(oh<=0?'Out of stock':qf(oh)+' on hand')));
+      if(sold>0)sub.appendChild(document.createTextNode(' · '+qf(sold)+' sold'));
+      left.appendChild(sub);
+      if(it.locked&&it.saleName)left.appendChild(el('div','s sell','Sells as '+it.saleName));
+      var right=el('div','r');
+      right.appendChild(document.createTextNode(money.format(it.qty*it.price)));
+      right.appendChild(el('span','s',num.format(it.qty)+' × '+money.format(it.price)));
+      row.appendChild(left);row.appendChild(right);
+      row.addEventListener('click',function(){openItem(it)});
+      box.appendChild(row);
+    }
+    if(!grouped){rows.forEach(drawRow);return}
+    var gs={},keys=[],grandInv=stats(pool).spent;
+    rows.forEach(function(it){var v=vendorOf(it),k=v?v.id:'none';if(!gs[k]){gs[k]=[];keys.push(k)}gs[k].push(it)});
+    function gname(k){var v=vendors.find(function(x){return x.id===k});return v?v.name:'No vendor'}
+    keys.sort(function(a,b){if(a==='none')return 1;if(b==='none')return -1;return gname(a).localeCompare(gname(b),undefined,{sensitivity:'base'})});
+    keys.forEach(function(k){
+      var all=pool.filter(function(it){return k==='none'?!vendorOf(it):it.vendorId===k}),st=stats(all);
+      var h=el('div','grp bar');h.appendChild(el('div','',gname(k)));
+      h.style.setProperty('--share',(grandInv>0?st.spent/grandInv*100:0)+'%');
+      h.appendChild(el('span','',money.format(st.spent)+' · '+num.format(st.bought)+(st.bought===1?' unit':' units')));
+      box.appendChild(h);gs[k].forEach(drawRow);
+    });
+  }
+
+  function renderSales(){
+    var sb=$('stockList'),sm=soldMap();sb.textContent='';
+    var st=items.filter(function(it){return it.locked&&it.saleName}).sort(function(a,b){return a.saleName.localeCompare(b.saleName,undefined,{sensitivity:'base'})});
+    if(!st.length)sb.appendChild(el('div','empty',loaded.items?'Nothing locked for sale yet. Open Convert, give an item its new name and retail price, then lock it.':'Loading…'));
+    st.forEach(function(it){
+      var oh=onHand(it,sm),row=el('div','row bar'),left=el('div');
+      row.style.setProperty('--share',(it.qty>0?Math.max(0,Math.min(100,oh/it.qty*100)):0)+'%');
+      left.appendChild(el('div','n',it.saleName));
+      left.appendChild(el('div','s','was '+it.name+' · '+money.format(it.retail)+' per unit'));
+      var right=el('div','r');
+      right.appendChild(el('span',oh<=0?'out':'',oh<=0?'Sold out':qf(oh)+' left'));
+      right.appendChild(el('span','s','of '+qf(it.qty)));
+      row.appendChild(left);row.appendChild(right);
+      row.addEventListener('click',function(){openSale(it)});
+      sb.appendChild(row);
+    });
+    var box=$('salesList');box.textContent='';
+    if(!sales.length){box.appendChild(el('div','empty',loaded.sales?'No sales yet. Tap an item above, or + Record sale.':'Loading…'));return}
+    sales.slice().sort(function(a,b){return (b.at||0)-(a.at||0)}).forEach(function(s){
+      var row=el('div','row');
+      var left=el('div');
+      left.appendChild(el('div','n',s.name));
+      var d=s.at?new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+      left.appendChild(el('div','s',qf(s.qty)+' × '+money.format(s.priceSold)+(d?' · '+d:'')+(s.orig?' · was '+s.orig:'')));
+      var right=el('div','r');
+      right.appendChild(document.createTextNode(money.format(s.qty*s.priceSold)));
+      var profit=s.qty*(s.priceSold-s.cost);
+      right.appendChild(el('span','s','Profit '+money.format(profit)));
+      row.appendChild(left);row.appendChild(right);
+      row.addEventListener('click',function(){openSale(null,s)});
+      box.appendChild(row);
+    });
+  }
+
+  /* ---------- convert ---------- */
+  var cvF='all', convIt=null;
+  function convPool(){
+    var sc=getScope(),base=items.filter(function(it){return itemIn(it,sc)});
+    if(cvF.indexOf('o:')===0)return base.filter(function(it){return it.orderId===cvF.slice(2)});
+    if(cvF.indexOf('v:')===0)return base.filter(function(it){return it.vendorId===cvF.slice(2)});
+    return base;
+  }
+  function convRow(it,box){
+    var row=el('div','row'),left=el('div'),n=el('div','n',it.name);
+    if(it.saleName){n.appendChild(el('span','arrow',' → '));n.appendChild(document.createTextNode(it.saleName));n.appendChild(el('span',it.locked?'badge lock':'badge draft',it.locked?'Locked':'Draft'))}
+    left.appendChild(n);
+    var v=vendorOf(it);
+    left.appendChild(el('div','s',(v?v.name+' · ':'')+qf(it.qty)+(it.qty===1?' unit':' units')+' · cost '+money.format(it.price)));
+    var right=el('div','r');
+    if(it.saleName){
+      right.appendChild(document.createTextNode(money.format(it.retail)));
+      right.appendChild(el('span','s',(it.retail>=it.price?'+':'−')+money.format(Math.abs(it.retail-it.price))+' per unit'));
+    }else right.appendChild(el('span','todo','Set name and price'));
+    row.appendChild(left);row.appendChild(right);
+    row.addEventListener('click',function(){openConv(it)});
+    box.appendChild(row);
+  }
+  function renderConv(){
+    var sel=$('cvFilter');sel.textContent='';
+    function opt(v,t){var o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)}
+    var csc=getScope(),cbase=items.filter(function(it){return itemIn(it,csc)});
+    opt('all',csc.kind==='run'?'Everything on this run':csc.kind==='all'?'All items':'Everything from before runs');
+    orders.filter(function(o){return orderIn(o,csc)}).sort(function(a,b){return (b.date||0)-(a.date||0)}).forEach(function(o){var v=vendors.find(function(x){return x.id===o.vendorId});opt('o:'+o.id,'Order · '+(v?v.name:'No vendor')+' · '+fmtDate(o.date))});
+    vsort().filter(function(v){return cbase.some(function(it){return it.vendorId===v.id})}).forEach(function(v){opt('v:'+v.id,'Everything from '+v.name)});
+    if(!Array.prototype.some.call(sel.options,function(x){return x.value===cvF}))cvF='all';
+    sel.value=cvF;
+    var q=$('cvQ').value.trim().toLowerCase();
+    var pool=convPool().filter(function(it){return !q||it.name.toLowerCase().indexOf(q)>-1||(it.saleName||'').toLowerCase().indexOf(q)>-1});
+    var open=pool.filter(function(it){return !it.locked}),locked=pool.filter(function(it){return it.locked});
+    var drafts=open.filter(function(it){return it.saleName});
+    $('cvStrip').hidden=!drafts.length;
+    var t=$('cvStripT');t.textContent='';
+    if(drafts.length){t.appendChild(el('b','',drafts.length+(drafts.length===1?' draft ready':' drafts ready')));t.appendChild(document.createTextNode('Lock them to put them on the Sales tab.'))}
+    var a=$('cvOpen'),b=$('cvLocked');a.textContent='';b.textContent='';
+    open.sort(function(x,y){return (y.saleName?1:0)-(x.saleName?1:0)||x.name.localeCompare(y.name,undefined,{sensitivity:'base'})});
+    locked.sort(function(x,y){return x.saleName.localeCompare(y.saleName,undefined,{sensitivity:'base'})});
+    if(!open.length)a.appendChild(el('div','empty',!loaded.items?'Loading…':q?'No items match.':pool.length||locked.length?'Everything here is locked in.':csc.kind==='run'?'Nothing to convert on this run yet. Units you add on this run show up here.':'Nothing to convert yet. Add what you bought first.'));
+    open.forEach(function(it){convRow(it,a)});
+    if(!locked.length)b.appendChild(el('div','empty',csc.kind==='run'?'Nothing locked from this run yet. Everything you locked before is still on the Sales tab.':'Nothing locked yet.'));
+    locked.forEach(function(it){convRow(it,b)});
+  }
+  function updK(){
+    if(!convIt)return;
+    var r=+$('kRetail').value||0,oh=onHand(convIt);
+    $('kLineT').textContent='Cost '+money.format(convIt.price)+' · markup per unit';
+    $('kLine').textContent=money.format(r-convIt.price);
+    $('kHint').textContent=convIt.locked?'Locked. Unlock it to change the name or price. Sales already recorded keep the name they were sold under.':(r?'If all '+qf(oh)+' on hand sell at this price: '+money.format(oh*r)+'.':'Save a draft to keep working on it, or lock it in to put it on the Sales tab.');
+  }
+  function openConv(it){
+    convIt=it;
+    $('dConvT').textContent=it.locked?'Locked for sale':'Convert for sale';
+    $('kOrig').textContent=it.name;
+    $('kName').value=it.saleName||'';$('kRetail').value=it.saleName?it.retail:'';
+    $('kName').disabled=$('kRetail').disabled=!!it.locked;
+    $('kDraft').style.display=it.locked?'none':'';
+    $('kSame').style.display=it.locked?'none':'';
+    $('kClear').style.display=it.saleName&&!it.locked?'':'none';
+    $('kLock').textContent=it.locked?'Unlock':'Lock in';
+    updK();$('dConv').showModal();
+  }
+  async function saveConv(lock){
+    var name=$('kName').value.trim();
+    if(!name){toast('Type the sale name, or tap Keep the same name');return}
+    if($('kRetail').value===''||!(+$('kRetail').value>=0)){toast('Enter the retail price');return}
+    var over={saleName:name,retail:+$('kRetail').value,locked:lock,lockedAt:lock?Date.now():undefined};
+    if(await saveItem(convIt.id,itemDoc(convIt,over))){$('dConv').close();toast(lock?'Locked. It is on the Sales tab now.':'Draft saved')}
+  }
+  $('kRetail').addEventListener('input',updK);
+  $('kSame').addEventListener('click',function(){if(!convIt||convIt.locked)return;$('kName').value=convIt.name;$('kRetail').focus()});
+  $('kCancel').addEventListener('click',function(){$('dConv').close()});
+  $('kDraft').addEventListener('click',function(){saveConv(false)});
+  $('fConv').addEventListener('submit',async function(e){
+    e.preventDefault();if(!convIt)return;
+    if(convIt.locked){
+      if(await saveItem(convIt.id,itemDoc(convIt,{locked:false,lockedAt:undefined}))){$('dConv').close();toast('Unlocked. It is off the Sales tab until you lock it again.')}
+    }else saveConv(true);
+  });
+  $('kClear').addEventListener('click',async function(){
+    if(!convIt)return;
+    if(await saveItem(convIt.id,itemDoc(convIt,{saleName:undefined,retail:undefined,locked:undefined,lockedAt:undefined}))){$('dConv').close();toast('Conversion removed')}
+  });
+  var lockArm=false;
+  $('cvLockAll').addEventListener('click',async function(){
+    if(!lockArm){lockArm=true;this.textContent='Tap again to lock';setTimeout(function(){lockArm=false;$('cvLockAll').textContent='Lock all drafts'},3000);return}
+    lockArm=false;this.textContent='Lock all drafts';
+    var ds=convPool().filter(function(it){return it.saleName&&!it.locked});
+    for(var i=0;i<ds.length;i++){if(!await saveItem(ds[i].id,itemDoc(ds[i],{locked:true,lockedAt:Date.now()})))return}
+    toast(ds.length+(ds.length===1?' item':' items')+' locked for sale');
+  });
+  $('cvFilter').addEventListener('change',function(){cvF=this.value;renderConv()});
+  $('cvQ').addEventListener('input',renderConv);
+
+  function renderVendorFilter(){
+    var sel=$('vf'),cur=vFilter;sel.textContent='';
+    function opt(v,t){var o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)}
+    opt('all','All vendors');
+    vendors.slice().sort(function(a,b){return a.name.localeCompare(b.name,undefined,{sensitivity:'base'})}).forEach(function(v){opt(v.id,v.name)});
+    opt('none','No vendor');
+    if(cur!=='all'&&cur!=='none'&&!vendors.some(function(v){return v.id===cur}))cur=vFilter='all';
+    sel.value=cur;
+  }
+  function vsort(){return vendors.slice().sort(function(a,b){return a.name.localeCompare(b.name,undefined,{sensitivity:'base'})})}
+  function renderRunBar(sc){
+    var sel=$('runSel');sel.textContent='';
+    function opt(v,t){var o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)}
+    var rs=runSorted(),leg=hasLegacy();
+    if(sc.kind==='run'&&!rs.some(function(x){return x.id===sc.run.id}))rs.unshift(sc.run);
+    rs.forEach(function(x){opt(x.id,fmtRange(x.start,x.end)+(x.closed?' · closed':''))});
+    if(leg||!rs.length)opt('legacy',leg?'Before runs':'No run yet');
+    if(rs.length+(leg?1:0)>1)opt('all','All runs');
+    sel.value=sc.kind==='run'?sc.run.id:sc.kind;
+  }
+  function renderExpenses(sc){
+    var box=$('expList');box.textContent='';
+    var list=expenses.filter(function(e){return expIn(e,sc)}).sort(function(a,b){return (b.at||0)-(a.at||0)});
+    if(!list.length){box.appendChild(el('div','empty',loaded.expenses?(sc.kind==='run'?'No expenses on this run yet.':'No expenses yet.')+' Tap + Add expense for anything else you spend on the run, like gas, food or a hotel.':'Loading…'));return}
+    list.forEach(function(e){
+      var row=el('div','row'),left=el('div');
+      left.appendChild(el('div','n',e.name));
+      left.appendChild(el('div','s',fmtDate(e.at)+(sc.kind==='all'?' · '+runLabel(e.runId):'')));
+      var right=el('div','r');right.appendChild(document.createTextNode(money.format(e.amount)));
+      row.appendChild(left);row.appendChild(right);
+      row.addEventListener('click',function(){openExp(e)});
+      box.appendChild(row);
+    });
+  }
+  function brWho(b){
+    if(b.scope!=='vendors')return 'Locked for the whole run';
+    var ns=b.vendorIds.map(function(id){var v=vendors.find(function(x){return x.id===id});return v?v.name:''}).filter(Boolean);
+    return ns.length?ns.join(', '):'No vendor picked';
+  }
+  function renderBrokers(sc){
+    var box=$('brList');box.textContent='';
+    var list=brokers.filter(function(b){return brIn(b,sc)}).sort(function(a,b){return (a.created||0)-(b.created||0)});
+    if(!list.length){box.appendChild(el('div','empty',loaded.brokers?'No broker yet. Tap + Add broker to lock one broker for the whole run. Or skip that and choose a broker vendor by vendor when you add units. Commission adds up per unit and comes out of the run money.':'Loading…'));return}
+    var h=el('div','grp'),hs=el('span','');h.appendChild(el('div','','Broker commissions'));h.appendChild(hs);box.appendChild(h);
+    var tot=0;
+    list.forEach(function(b){
+      var u=brUnits(b),e=u*b.rate,pd=b.paid||0,owe=e-pd;tot+=e;
+      var row=el('div','row'),left=el('div');
+      left.appendChild(el('div','n',b.name));
+      left.appendChild(el('div','s',brWho(b)+(sc.kind==='all'?' · '+runLabel(b.runId):'')));
+      left.appendChild(el('div','s',qf(u)+(u>0&&u<=1?' unit':' units')+' × '+money.format(b.rate)));
+      if(e>0||pd>0)left.appendChild(el('div','s '+(owe>0.004?'due':'ok'),owe<=0.004?(owe<-0.004?'Paid '+money.format(pd)+' · '+money.format(-owe)+' over':'Paid in full'):pd>0?'Paid '+money.format(pd)+' · '+money.format(owe)+' to go':'Not paid yet'));
+      var right=el('div','r');right.appendChild(document.createTextNode(money.format(e)));
+      row.appendChild(left);row.appendChild(right);
+      row.addEventListener('click',function(){openBr(b)});
+      box.appendChild(row);
+    });
+    hs.textContent=money.format(tot);
+  }
+  function renderTp(sc){
+    var box=$('tpList');box.textContent='';
+    var list=tps.filter(function(t){return tpIn(t,sc)}).sort(function(a,b){return (a.created||0)-(b.created||0)});
+    if(!list.length){box.appendChild(el('div','empty',loaded.tps?'No TP yet. Tap + Add TP and set the price per unit. The estimate keeps a running count as you add units, and it never comes out of the run money.':'Loading…'));return}
+    var h=el('div','grp'),hs=el('span','');h.appendChild(el('div','','TP estimate'));h.appendChild(hs);box.appendChild(h);
+    var tot=0,un=0;
+    list.forEach(function(t){
+      var u=tpUnits(t),e=u*t.price;tot+=e;un+=u;
+      var row=el('div','row'),left=el('div');
+      left.appendChild(el('div','n',t.name));
+      left.appendChild(el('div','s',qf(u)+(u>0&&u<=1?' unit':' units')+' × '+money.format(t.price)+(sc.kind==='all'?' · '+runLabel(t.runId):'')));
+      var right=el('div','r');right.appendChild(document.createTextNode(money.format(e)));
+      row.appendChild(left);row.appendChild(right);
+      row.addEventListener('click',function(){openTp(t)});
+      box.appendChild(row);
+    });
+    hs.textContent=money.format(tot)+' · '+qf(un)+(un===1?' unit':' units');
+    var fu=tpFree(sc).reduce(function(a,it){return a+it.qty},0);
+    if(fu>0&&sc.kind!=='all'){
+      var fr=el('div','row'),fl=el('div');
+      fl.appendChild(el('div','n','No TP yet'));
+      fl.appendChild(el('div','s',qf(fu)+(fu===1?' unit is':' units are')+' not counted. Tap a TP above to add them to it.'));
+      fr.appendChild(fl);fr.style.cursor='default';box.appendChild(fr);
+    }
+  }
+  function renderVendors(){
+    var sc=getScope(),et=expTotal(sc);
+    $('segVen').classList.toggle('on',rSeg==='ven');$('segExp').classList.toggle('on',rSeg==='exp');
+    $('segTp').classList.toggle('on',rSeg==='tp');$('segBr').classList.toggle('on',rSeg==='br');
+    $('venList').hidden=rSeg!=='ven';$('expList').hidden=rSeg!=='exp';$('tpList').hidden=rSeg!=='tp';$('brList').hidden=rSeg!=='br';
+    renderExpenses(sc);renderTp(sc);renderBrokers(sc);
+    var shut=isClosed(sc),live=sc.kind==='run'&&!shut;
+    $('runEndWrap').hidden=$('runEndHint').hidden=!live;
+    $('runClosed').hidden=!shut;
+    if(shut){var ct=$('runClosedT');ct.textContent='';ct.appendChild(el('b','','This run is closed'));ct.appendChild(document.createTextNode((sc.run.closedAt?'Ended '+fmtDate(sc.run.closedAt)+'. ':'')+'Nothing was deleted, and what you locked for sale is still on the Sales tab.'))}
+    var box=$('venList');box.textContent='';
+    var pool=items.filter(function(it){return itemIn(it,sc)});
+    var list=vsort().filter(function(v){return sc.kind==='all'||pool.some(function(it){return it.vendorId===v.id})||orders.some(function(o){return o.vendorId===v.id&&orderIn(o,sc)})});
+    var none=pool.filter(function(it){return !vendorOf(it)});
+    if(!list.length&&!none.length){box.appendChild(el('div','empty',!loaded.vendors?'Loading…':sc.kind==='run'?'Nothing bought on this run yet. Tap + Add units, then pick a vendor you used before or add a new one.':'No vendors yet. Tap + Add units.'));return}
+    var grand=stats(pool).spent;
+    function add(name,fl,onTap,vid){
+      var st=stats(fl),row=el('div','row bar'),left=el('div');
+      row.style.setProperty('--share',(grand>0?st.spent/grand*100:0)+'%');
+      left.appendChild(el('div','n',name));
+      var oc=vid?orders.filter(function(o){return o.vendorId===vid&&orderIn(o,sc)}).length:0;
+      left.appendChild(el('div','s',num.format(st.bought)+(st.bought===1?' unit':' units')+(oc?' · '+oc+(oc===1?' order':' orders'):'')));
+      var right=el('div','r');
+      right.appendChild(document.createTextNode(money.format(st.spent)));
+      var ov=vid?owedOf(vid,sc):0;
+      if(ov>0)right.appendChild(el('span','s out','To pay '+money.format(ov)));
+      else if(oc)right.appendChild(el('span','s ok','Paid'));
+      row.appendChild(left);row.appendChild(right);
+      row.addEventListener('click',onTap);
+      box.appendChild(row);
+    }
+    list.forEach(function(v){add(v.name,pool.filter(function(it){return it.vendorId===v.id}),function(){vView={mode:'vendor',id:v.id,vid:v.id};renderVenViews()},v.id)});
+    if(none.length)add('No vendor',none,function(){vFilter='none';setTab('inv');renderInv()},null);
+  }
+  function renderVendorDetail(){
+    var v=vendors.find(function(x){return x.id===vView.id});
+    if(!v){if(loaded.vendors){vView={mode:'list',id:null,vid:null};renderVenViews()}return}
+    var sc=getScope();
+    $('vdName').textContent=v.name;
+    $('vdRun').textContent=scopeLabel(sc);
+    var vi=items.filter(function(it){return it.vendorId===v.id&&itemIn(it,sc)}),st=stats(vi),ow=owedOf(v.id,sc);
+    setNum('vdSpent',st.spent,money);
+    setNum('vdOwed',ow,money);
+    $('vdOwedCard').classList.toggle('neg',ow>0);
+    setNum('vdUnits',st.bought,num);
+    setNum('vdAvg',st.avg,money);
+    $('vdPayAll').hidden=!(ow>0);
+    var bst=$('vdBr');bst.hidden=sc.kind!=='run';
+    if(sc.kind==='run'){
+      var rb=runBroker(sc.run.id),vb=venBroker(sc.run.id,v.id),bt=$('vdBrT');bt.textContent='';
+      $('vdBrSet').style.display=rb?'none':'';
+      if(rb){bt.appendChild(el('b','','Broker: '+rb.name));bt.appendChild(document.createTextNode(money.format(rb.rate)+' per unit, locked for the whole run'))}
+      else if(vb){bt.appendChild(el('b','','Broker: '+vb.name));bt.appendChild(document.createTextNode(money.format(vb.rate)+' per unit · '+money.format(st.bought*vb.rate)+' so far'));$('vdBrSet').textContent='Change'}
+      else{bt.appendChild(el('b','','No broker on this vendor'));bt.appendChild(document.createTextNode('Add one and the commission adds up per unit.'));$('vdBrSet').textContent='Add broker'}
+    }
+    var box=$('vdOrders');box.textContent='';
+    var ords=orders.filter(function(o){return o.vendorId===v.id&&orderIn(o,sc)}).sort(function(a,b){return (b.date||0)-(a.date||0)});
+    ords.forEach(function(o){
+      var ls=orderLines(o.id),u=ls.reduce(function(a,l){return a+l.qty},0);
+      var row=el('div','row'),left=el('div'),n=el('div','n','Order · '+fmtDate(o.date));
+      n.appendChild(el('span',o.status==='paid'?'badge paid':'badge',o.status==='paid'?'Paid':'To pay'));
+      left.appendChild(n);left.appendChild(el('div','s',ls.length+(ls.length===1?' item':' items')+' · '+num.format(u)+(u===1?' unit':' units')+(sc.kind==='all'?' · '+runLabel(o.runId):'')));
+      var right=el('div','r');right.appendChild(document.createTextNode(money.format(orderTotal(o.id))));
+      row.appendChild(left);row.appendChild(right);
+      row.addEventListener('click',function(){vView={mode:'order',id:o.id,vid:v.id};renderVenViews()});
+      box.appendChild(row);
+    });
+    var legacy=sc.kind==='run'?[]:vi.filter(function(it){return !getOrder(it.orderId)});
+    if(legacy.length){
+      var ls=stats(legacy),row=el('div','row'),left=el('div');
+      left.appendChild(el('div','n','Earlier inventory'));
+      left.appendChild(el('div','s',legacy.length+' items added before orders · tap to view'));
+      var right=el('div','r');right.appendChild(document.createTextNode(money.format(ls.spent)));
+      row.appendChild(left);row.appendChild(right);
+      row.addEventListener('click',function(){vFilter=v.id;setTab('inv');renderInv()});
+      box.appendChild(row);
+    }
+    if(!ords.length&&!legacy.length)box.appendChild(el('div','empty',sc.kind==='run'?'No order from this vendor on this run yet. Tap + New order to start the list.':'No orders yet. Tap + New order when you place one.'));
+  }
+  function renderOrder(){
+    var o=getOrder(vView.id);
+    if(!o){if(loaded.orders){vView={mode:'vendor',id:vView.vid,vid:vView.vid};renderVenViews()}return}
+    var v=vendors.find(function(x){return x.id===o.vendorId});
+    $('odTitle').textContent=(v?v.name:'No vendor')+' · '+fmtDate(o.date);
+    var ls=orderLines(o.id).sort(function(a,b){return (a.created||0)-(b.created||0)}),u=ls.reduce(function(a,l){return a+l.qty},0),t=orderTotal(o.id);
+    setNum('odTotal',t,money);
+    $('odMeta').textContent=ls.length+' items · '+num.format(u)+' units'+(u?' · avg '+money.format(t/u)+'/unit':'')+' · '+(o.status==='paid'?'Paid'+(o.paidAt?' '+fmtDate(o.paidAt):''):'Not paid yet');
+    $('odPay').textContent=o.status==='paid'?'Reopen order':'Mark paid';
+    var box=$('odLines');box.textContent='';
+    if(!ls.length)box.appendChild(el('div','empty','Nothing added yet. Tap + Add units.'));
+    ls.forEach(function(it){
+      var row=el('div','row'),left=el('div');
+      left.appendChild(el('div','n',it.name));left.appendChild(el('div','s',num.format(it.qty)+' × '+money.format(it.price)));
+      var right=el('div','r');right.appendChild(document.createTextNode(money.format(it.qty*it.price)));
+      row.appendChild(left);row.appendChild(right);
+      row.addEventListener('click',function(){openItem(it,{orderId:o.id})});
+      box.appendChild(row);
+    });
+  }
+  var lastVen='';
+  function renderVenViews(){
+    var m=vView.mode,key=m+':'+vView.id;
+    if(key!==lastVen){lastVen=key;if(tab==='ven')enter('vVen')}
+    $('venMain').hidden=m!=='list';$('venDetail').hidden=m!=='vendor';$('ordDetail').hidden=m!=='order';
+    if(m==='list')renderVendors();else if(m==='vendor')renderVendorDetail();else renderOrder();
+    updateFab();
+  }
+  function updateFab(){
+    var fsc=getScope(),shut=isClosed(fsc)&&(tab==='inv'||tab==='ven');
+    $('fab').style.display=(tab==='exp'||tab==='conv'||tab==='guide'||(shut&&tab==='ven'&&vView.mode!=='list'))?'none':'';
+    $('fab').textContent=tab==='sales'?'+ Record sale':shut?'+ New run':tab==='ven'?(vView.mode==='vendor'?'+ New order':vView.mode==='order'?'+ Add units':rSeg==='exp'?'+ Add expense':rSeg==='tp'?'+ Add TP':rSeg==='br'?'+ Add broker':'+ Add units'):'+ Add units';
+    $('top').hidden=!(tab==='inv'||tab==='conv'||(tab==='ven'&&vView.mode==='list'));
+    $('cardRem').hidden=tab==='conv';
+    $('sumInv').hidden=tab!=='inv';$('sumRun').hidden=tab!=='ven';
+  }
+  function renderAll(){renderSummary();renderInv();renderVenViews();renderConv();renderSales();renderExport()}
+
+  /* ---------- writes ---------- */
+  async function safe(fn,okMsg){
+    if(!db){toast('Not connected, cannot save');return false}
+    try{await fn();if(okMsg)toast(okMsg);return true}
+    catch(e){toast(isLocal?'Could not save. Storage on this phone may be full.':e&&e.code==='invalid_argument'?'You need edit access to save changes':'Could not save, try again');return false}
+  }
+  function saveItem(id,data){return safe(function(){return db.doc('items/'+id).set(data)})}
+  function delSale(s){return safe(function(){return db.doc('sales/'+s.id).delete()},'Sale deleted')}
+
+  /* ---------- item dialog ---------- */
+  var itemCtx=null, addNext=false;
+  function hasVendor(id){return vendors.some(function(v){return v.id===id})||!!(justVen&&justVen.id===id)}
+  function openItem(it,ctx){
+    editing=it||null;
+    var oid=ctx&&ctx.orderId?ctx.orderId:(it&&it.orderId)||'';
+    var ord=oid?getOrder(oid):null;
+    if(ord&&!hasVendor(ord.vendorId))ord=null;
+    itemCtx=ord?{orderId:ord.id,vendorId:ord.vendorId}:null;
+    addNext=false;
+    $('iVenWrap').style.display=itemCtx?'none':'';
+    $('iNext').style.display=it?'none':'';
+    $('dItemT').textContent=it?'Edit units':'Add units';
+    $('iName').value=it?it.name:'';
+    $('iQty').value=it?it.qty:'';
+    $('iPrice').value=it?it.price:'';
+    $('iStar').checked=!!(it&&it.star);
+    var vs=$('iVen');vs.textContent='';
+    function vo(v,t){var o=document.createElement('option');o.value=v;o.textContent=t;vs.appendChild(o)}
+    var vl=vsort();if(justVen&&!vendors.some(function(v){return v.id===justVen.id}))vl.push(justVen);
+    if(!it)vo('',vl.length?'Choose a vendor…':'No vendors yet');
+    vl.forEach(function(v){vo(v.id,v.name)});
+    vo('__new','+ New vendor…');
+    vo('__none','No vendor');
+    var pre=ctx&&ctx.vendorId?ctx.vendorId:((vFilter!=='all'&&vFilter!=='none')?vFilter:'');
+    if(pre&&pre!=='__none'&&!hasVendor(pre))pre='';
+    if(!it&&!pre&&!vl.length)pre='__new';
+    vs.value=it?(vendorOf(it)?it.vendorId:'__none'):pre;
+    $('iNewVen').value='';$('iNewWrap').style.display=vs.value==='__new'?'block':'none';
+    var rid=it?itemRunId(it):(ord?(runById(ord.runId)?ord.runId:''):(getScope().kind==='run'?getScope().run.id:''));
+    var tl=tps.filter(function(t){return rid?t.runId===rid:!runById(t.runId)}).sort(function(a,b){return (a.created||0)-(b.created||0)});
+    if(justTp&&!tps.some(function(t){return t.id===justTp.id})&&(rid?justTp.runId===rid:!runById(justTp.runId)))tl.push(justTp);
+    var ts=$('iTp');ts.textContent='';
+    function to(v,t){var o=document.createElement('option');o.value=v;o.textContent=t;ts.appendChild(o)}
+    to('','No TP');
+    tl.forEach(function(t){to(t.id,t.name+' · '+money.format(t.price)+' per unit')});
+    $('iTpWrap').style.display=tl.length?'':'none';
+    function inTl(id){return tl.some(function(t){return t.id===id})}
+    ts.value=it?(inTl(it.tpId)?it.tpId:''):(lastTp===''||inTl(lastTp)?lastTp:(tl.length?tl[0].id:''));
+    $('iDel').style.display=it?'':'none';
+    $('iSell').style.display=it?'':'none';
+    var h=$('iHint');h.className='hint';h.textContent='';
+    if(it){var oh=onHand(it);h.textContent=qf(oh)+' on hand after sales.'}
+    if(itemCtx){var ov=vendors.find(function(v){return v.id===itemCtx.vendorId})||justVen;h.textContent=(h.textContent?h.textContent+' ':'')+'Order: '+(ov?ov.name:'')+' · '+fmtDate(ord.date)}
+    else if(!it){var sc=getScope();h.textContent=(vl.length?'Pick a vendor you used before, or add a new one.':'Type your first vendor’s name.')+(sc.kind==='run'?' This goes on '+runName(sc.run)+'.':'')}
+    itemBrRun=!it&&rid?rid:'';syncItemBroker();
+    updLine();
+    $('dItem').showModal();
+  }
+  $('fab').addEventListener('click',function(){
+    if(tab==='sales')return openSale(null);
+    if(isClosed(getScope()))return openRun(null);
+    if(tab==='ven'){
+      if(vView.mode==='vendor')return newOrder(vView.id);
+      if(vView.mode==='order')return openItem(null,{orderId:vView.id});
+      if(rSeg==='exp'){if(useRun(function(){openExp(null)}))openExp(null);return}
+      if(rSeg==='tp'){if(useRun(function(){openTp(null)}))openTp(null);return}
+      if(rSeg==='br'){
+        var bsc=getScope(),lk=bsc.kind==='run'?runBroker(bsc.run.id):null;
+        if(lk){toast(lk.name+' is locked as the broker for this run. Tap the name to change it.');return}
+        if(useRun(function(){openBr(null)}))openBr(null);return;
+      }
+    }
+    if(useRun(function(){openItem(null)}))openItem(null);
+  });
+  async function newOrder(vid){
+    var r=useRun(function(){newOrder(vid)});if(!r)return;
+    var o=await makeOrder(vid,r);
+    if(o){vView={mode:'order',id:o.id,vid:vid};renderVenViews();toast('Order started. Add what you are buying.')}
+  }
+  var itemBrRun='';
+  function syncItemBroker(){
+    var wrap=$('iBrWrap'),lock=$('iBrLock'),pick=$('iBrPick');
+    $('iBrNew').style.display='none';$('iBrName').value='';$('iBrRate').value='';
+    if(!itemBrRun){wrap.style.display='none';return}
+    var rb=runBroker(itemBrRun);
+    if(rb){wrap.style.display='';lock.style.display='';pick.style.display='none';lock.textContent=rb.name+' · '+money.format(rb.rate)+' per unit · locked for this run';return}
+    var vid=itemCtx?itemCtx.vendorId:$('iVen').value;
+    if(!vid||vid==='__none'){wrap.style.display='none';return}
+    wrap.style.display='';lock.style.display='none';pick.style.display='';
+    fillBrNames();fillBrSel($('iBr'),itemBrRun,vid==='__new'?'':vid);
+  }
+  $('iBr').addEventListener('change',function(){$('iBrNew').style.display=this.value==='__new'?'':'none';if(this.value==='__new')$('iBrName').focus()});
+  $('iBrName').addEventListener('change',function(){if($('iBrRate').value!=='')return;var r=brPastRate(this.value);if(r!=null)$('iBrRate').value=r});
+  $('iVen').addEventListener('change',function(){$('iNewWrap').style.display=this.value==='__new'?'block':'none';syncItemBroker();if(this.value==='__new')$('iNewVen').focus()});
+  $('iCancel').addEventListener('click',function(){$('dItem').close()});
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-step]');if(!b)return;
+    var f=$(b.getAttribute('data-for')),v=Math.max(0,(+f.value||0)+(+b.getAttribute('data-step')));
+    f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  function updLine(){
+    var q=+$('iQty').value||0,p=+$('iPrice').value||0;
+    $('iLineT').textContent=num.format(q)+' × '+money.format(p);
+    $('iLine').textContent=money.format(q*p);
+  }
+  ['iQty','iPrice'].forEach(function(i){$(i).addEventListener('input',updLine)});
+  $('iNext').addEventListener('click',function(){addNext=true;$('fItem').requestSubmit()});
+  function iBad(m){var h=$('iHint');h.className='hint bad';h.textContent=m}
+  async function makeOrder(vid,r){
+    var now=Date.now(),o={id:newId('o'),vendorId:vid,date:now,status:'open',runId:r.id};
+    justCreated={o:o,at:now};
+    if(await safe(function(){return db.doc('orders/'+o.id).set({vendorId:vid,date:now,status:'open',runId:r.id})}))return o;
+    justCreated=null;return null;
+  }
+  /* Units added straight from the list land on that vendor's open order for the run, so the total to pay keeps adding up. */
+  async function orderFor(vid,r){
+    var o=orders.filter(function(x){return x.vendorId===vid&&x.runId===r.id&&x.status!=='paid'}).sort(function(a,b){return (b.date||0)-(a.date||0)})[0];
+    if(!o&&justCreated&&justCreated.o.vendorId===vid&&justCreated.o.runId===r.id&&Date.now()-justCreated.at<8000)o=justCreated.o;
+    return o||await makeOrder(vid,r);
+  }
+  $('fItem').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var name=$('iName').value.trim(); if(!name)return;
+    var wasEdit=!!editing, keepNext=addNext&&!wasEdit, ctx=itemCtx;
+    addNext=false;
+    var vid=ctx?ctx.vendorId:$('iVen').value;
+    if(!ctx&&vid===''){iBad('Pick a vendor first. Choose one you used before, or + New vendor.');return}
+    var brOn=!wasEdit&&!!itemBrRun&&$('iBrWrap').style.display!=='none'&&$('iBrPick').style.display!=='none',brChoice=brOn?$('iBr').value:'',brName=$('iBrName').value.trim(),brRateS=$('iBrRate').value;
+    if(brOn){var bm=brChoiceBad(brChoice,brName,brRateS);if(bm){iBad(bm);return}}
+    if(vid==='__none')vid='';
+    if(!ctx&&vid==='__new'){
+      var nv=$('iNewVen').value.trim();
+      if(!nv){iBad('Type the new vendor name.');return}
+      var ex=vendors.find(function(v){return v.name.toLowerCase()===nv.toLowerCase()});
+      if(ex)vid=ex.id;
+      else{vid=newId('v');justVen={id:vid,name:nv};if(!await safe(function(){return db.doc('vendors/'+vid).set({name:nv,created:Date.now()})}))return}
+    }
+    var orderId=ctx?ctx.orderId:(wasEdit?editing.orderId||'':''), runId=wasEdit?(editing.runId||''):'';
+    if(!wasEdit){
+      if(ctx){var co=getOrder(ctx.orderId);runId=(co&&co.runId)||''}
+      else{
+        var r=useRun();if(!r)return;
+        runId=r.id;
+        if(vid){var no=await orderFor(vid,r);if(!no)return;orderId=no.id}
+      }
+    }
+    if(brOn&&vid&&runId){if(!await setVendorBroker(runId,vid,brChoice,brName,+brRateS))return}
+    var data={name:name,qty:+$('iQty').value,price:+$('iPrice').value,star:$('iStar').checked,vendorId:vid,orderId:orderId,runId:runId,created:editing&&editing.created||Date.now()};
+    var tpShown=$('iTpWrap').style.display!=='none',tpId=tpShown?$('iTp').value:(wasEdit?editing.tpId||'':'');
+    if(tpId)data.tpId=tpId;
+    if(tpShown&&!wasEdit)lastTp=tpId;
+    if(editing&&editing.saleName){data.saleName=editing.saleName;data.retail=editing.retail||0;data.locked=!!editing.locked;if(editing.lockedAt)data.lockedAt=editing.lockedAt}
+    var id=editing?editing.id:newId('i');
+    if(await saveItem(id,data)){$('dItem').close();toast(wasEdit?'Saved':'Units added');if(keepNext)openItem(null,ctx?{orderId:ctx.orderId}:{vendorId:vid||'__none'})}
+  });
+  var delArm=false;
+  $('iDel').addEventListener('click',async function(){
+    if(!editing)return;
+    if(!delArm){delArm=true;this.textContent='Tap again to delete';setTimeout(function(){delArm=false;$('iDel').textContent='Delete'},3000);return}
+    delArm=false;$('iDel').textContent='Delete';
+    var id=editing.id;
+    if(await safe(function(){return db.doc('items/'+id).delete()},'Item deleted'))$('dItem').close();
+  });
+  $('iSell').addEventListener('click',function(){var it=editing;$('dItem').close();openSale(it)});
+
+  /* ---------- sale dialog ---------- */
+  var sMode='unit';
+  function r2(x){return Math.round(x*100)/100}
+  var editSale=null;
+  function openSale(it,sale){
+    editSale=sale||null;
+    if(!sale&&!items.length){toast('Add an item first');return}
+    $('dSaleT').textContent=sale?'Edit sale':'Record sale';
+    $('sDel').style.display=sale?'':'none';$('sDel').textContent='Delete';
+    var sel=$('sItem');sel.textContent='';sel.disabled=!!sale;
+    var sm=soldMap();
+    function grp(label,list){
+      if(!list.length)return;
+      var g=document.createElement('optgroup');g.label=label;
+      list.sort(function(a,b){return disp(a).localeCompare(disp(b),undefined,{sensitivity:'base'})}).forEach(function(i){
+        var o=document.createElement('option');o.value=i.id;o.textContent=disp(i)+' · '+qf(onHand(i,sm))+' left';g.appendChild(o)});
+      sel.appendChild(g);
+    }
+    if(sale){
+      var o=document.createElement('option');o.value=sale.itemId||'';o.textContent=sale.name+(sale.orig?' (was '+sale.orig+')':'');sel.appendChild(o);
+      $('sQty').value=sale.qty;$('sTotal').value=r2(sale.qty*sale.priceSold);$('sPrice').value='';sMode='total';
+    }else{
+      grp('Sales inventory',items.filter(function(i){return i.locked&&i.saleName}));
+      grp('Not converted yet',items.filter(function(i){return !(i.locked&&i.saleName)}));
+      if(it)sel.value=it.id;
+      $('sQty').value='';$('sTotal').value='';sMode='unit';
+      var c=curItem();$('sPrice').value=c&&c.locked&&c.saleName?c.retail:'';
+    }
+    syncSale();
+    $('dSale').showModal();
+  }
+  function curItem(){return items.find(function(i){return i.id===$('sItem').value})}
+  function unitPrice(){
+    var q=+$('sQty').value||0;
+    if(sMode==='total')return q>0&&$('sTotal').value!==''?(+$('sTotal').value)/q:NaN;
+    return $('sPrice').value===''?NaN:+$('sPrice').value;
+  }
+  function syncSale(){
+    var it=curItem(),h=$('sHint'),q=+$('sQty').value||0,p=unitPrice();
+    if(sMode==='total'){if(isFinite(p))$('sPrice').value=r2(p)}
+    else $('sTotal').value=(q>0&&isFinite(p))?r2(q*p):'';
+    Array.prototype.forEach.call($('sChips').children,function(b){b.classList.toggle('on',q>0&&Math.abs(+b.getAttribute('data-q')-q)<1e-9)});
+    h.className='hint';
+    if(!it&&!editSale){h.textContent='';return}
+    var cost=editSale?editSale.cost:it.price;
+    var oh=it?onHand(it)+(editSale?editSale.qty:0):null;
+    if(oh!=null&&q>oh+1e-9){h.className='hint bad';h.textContent='Only '+qf(oh)+' left. You can still save this.';return}
+    h.textContent='Cost per unit '+money.format(cost)+(q&&isFinite(p)?' · Profit '+money.format(q*(p-cost)):'')+(q&&oh!=null?' · '+qf(oh-q)+' left after this':'');
+  }
+  $('sChips').addEventListener('click',function(e){
+    var b=e.target.closest('[data-q]');if(!b)return;
+    $('sQty').value=b.getAttribute('data-q');syncSale();
+  });
+  $('sQty').addEventListener('input',syncSale);
+  $('sPrice').addEventListener('input',function(){sMode='unit';syncSale()});
+  $('sTotal').addEventListener('input',function(){sMode='total';syncSale()});
+  $('sItem').addEventListener('change',function(){var c=curItem();sMode='unit';$('sPrice').value=c&&c.locked&&c.saleName?c.retail:'';syncSale()});
+  $('sCancel').addEventListener('click',function(){$('dSale').close()});
+  var sDelArm=false;
+  $('sDel').addEventListener('click',async function(){
+    if(!editSale)return;
+    if(!sDelArm){sDelArm=true;this.textContent='Tap again to delete';setTimeout(function(){sDelArm=false;$('sDel').textContent='Delete'},3000);return}
+    sDelArm=false;
+    if(await delSale(editSale))$('dSale').close();
+  });
+  $('fSale').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var q=+$('sQty').value,p=unitPrice();
+    if(!(q>0)){toast('Enter how much was sold');return}
+    if(!isFinite(p)||p<0){toast('Enter the price, per unit or the total');return}
+    if(editSale){
+      var es=editSale,u={itemId:es.itemId||'',name:es.name,qty:q,cost:es.cost,priceSold:p,at:es.at||Date.now()};
+      if(es.orig)u.orig=es.orig;
+      if(await safe(function(){return db.doc('sales/'+es.id).set(u)},'Sale updated'))$('dSale').close();
+      return;
+    }
+    var it=curItem();if(!it)return;
+    var s={itemId:it.id,name:disp(it),qty:q,cost:+it.price,priceSold:p,at:Date.now()};
+    if(s.name!==it.name)s.orig=it.name;
+    if(await safe(function(){return db.doc('sales/'+newId('s')).set(s)},'Sale recorded'))$('dSale').close();
+  });
+
+  /* ---------- starting balance ---------- */
+  $('editStart').addEventListener('click',function(){var sc=getScope();if(sc.kind==='run')return openRun(sc.run);$('bVal').value=startBal;$('dStart').showModal()});
+  $('bCancel').addEventListener('click',function(){$('dStart').close()});
+  $('fStart').addEventListener('submit',async function(e){
+    e.preventDefault();
+    if(await safe(function(){return db.doc('settings/main').set({startingBalance:+$('bVal').value})},'Saved'))$('dStart').close();
+  });
+
+  /* ---------- export ---------- */
+  var dl=null;
+  function fmtDate(t){return t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''}
+  function csvCell(v){
+    var t=String(v==null?'':v);
+    if(/^[=+@\t\r]/.test(t))t="'"+t;
+    return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;
+  }
+  function csvOut(rows){return '\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n')+'\r\n'}
+  /* Manifest edits are kept per load, so switching tabs or lists does not lose them. */
+  var manMem={},manSig='';
+  try{manMem=JSON.parse(localStorage.getItem('kova.man')||'{}')||{}}catch(e){manMem={}}
+  function manSave(){try{localStorage.setItem('kova.man',JSON.stringify(manMem))}catch(e){}}
+  function manSt(mv){
+    var st=manMem[mv];if(!st||typeof st!=='object')st=manMem[mv]={};
+    if(st.mode!=='count')st.mode='list';
+    if(!st.off||typeof st.off!=='object')st.off={};
+    if(!st.qty||typeof st.qty!=='object')st.qty={};
+    return st;
+  }
+  function manQty(ms,r){var q=ms.qty[r.k];return q==null||q===''?r.qty:Math.max(0,+q||0)}
+  /* Everything on the chosen load, same names added together. The TP sees the sale name once a unit has one. */
+  function manLoad(){
+    var mv=$('xMan').value,ml=[],mt='',mslug='';
+    if(mv.indexOf('t:')===0){var mtp=tps.find(function(t){return t.id===mv.slice(2)});if(mtp){ml=items.filter(function(it){return it.tpId===mtp.id});var mr=runById(mtp.runId);mt=mtp.name+(mr?' · '+fmtRange(mr.start,mr.end):'');mslug=mtp.name}}
+    else if(mv.indexOf('r:')===0){var mrun=runById(mv.slice(2));if(mrun){ml=items.filter(function(it){return itemRunId(it)===mrun.id});mt=fmtRange(mrun.start,mrun.end)}}
+    var by={},keys=[],mNew=$('xManNew').checked;
+    ml.forEach(function(it){var nm=(mNew&&it.saleName?it.saleName:it.name).trim(),k=nm.toLowerCase();if(!by[k]){by[k]={name:nm,qty:0};keys.push(k)}by[k].qty+=it.qty});
+    keys.sort(function(a,b){return by[a].name.localeCompare(by[b].name,undefined,{sensitivity:'base'})});
+    var tot=0,rows=keys.map(function(k){tot+=by[k].qty;return {k:k,name:by[k].name,qty:by[k].qty}});
+    return {mv:mv,title:mt,slug:mslug,rows:rows,total:tot};
+  }
+  function manAllLabel(M,ms){var on=M.rows.filter(function(r){return !ms.off[r.k]}).length;$('xManAll').textContent=on?'Untick all':'Tick all';$('xManAll').style.display=M.rows.length>1?'':'none'}
+  function renderManEdit(force){
+    if($('xWhat').value!=='man')return;
+    var M=manLoad(),ms=manSt(M.mv);
+    $('xManMode').value=ms.mode;
+    $('xManPickWrap').style.display=ms.mode==='list'?'':'none';
+    $('xManUnitsWrap').style.display=ms.mode==='count'?'':'none';
+    var sig=M.mv+'|'+ms.mode+'|'+M.rows.map(function(r){return r.k+':'+r.qty}).join(',');
+    if(sig===manSig&&!force)return;manSig=sig;
+    $('xManBags').value=ms.bags||'';$('xManBoxes').value=ms.boxes||'';
+    $('xManUnits').value=ms.units!=null?ms.units:'';$('xManUnits').placeholder=String(Math.round(M.total*1000)/1000);
+    var box=$('xManPick');box.textContent='';
+    M.rows.forEach(function(r){
+      var row=el('div','mrow'),lb=el('label',''),c=document.createElement('input');
+      c.type='checkbox';c.checked=!ms.off[r.k];c.setAttribute('data-k',r.k);
+      lb.appendChild(c);lb.appendChild(el('span','',r.name));
+      var q=document.createElement('input');q.type='number';q.step='any';q.min='0';q.setAttribute('inputmode','decimal');q.setAttribute('data-q',r.k);q.setAttribute('data-full',r.qty);q.setAttribute('aria-label','How many of '+r.name+' are going');
+      q.placeholder=String(r.qty);q.value=ms.qty[r.k]!=null&&ms.qty[r.k]!==''?ms.qty[r.k]:r.qty;q.disabled=!!ms.off[r.k];
+      row.appendChild(lb);row.appendChild(q);box.appendChild(row);
+    });
+    manAllLabel(M,ms);
+  }
+  function manChanged(){manSave();$('xText').value=buildExport().text}
+  function buildExport(){
+    var what=$('xWhat').value, pr=$('xPrice').checked, today=fmtDate(Date.now()), text=[], csv=[];
+    if(what==='pack'){
+      /* For whoever seals and packages: grouped by vendor, names and quantities bought, never prices. */
+      var pv=$('xPack').value,psc=pv==='all'?{kind:'all'}:pv==='legacy'?{kind:'legacy'}:(runById(pv.slice(2))?{kind:'run',run:runById(pv.slice(2))}:null),showNew=$('xPackNew').checked;
+      var pl=psc?items.filter(function(it){return itemIn(it,psc)}):[],pg={},pk=[];
+      pl.forEach(function(it){
+        var v=vendorOf(it),g=v?v.name:'No vendor';
+        if(!pg[g]){pg[g]={rows:{},keys:[]};pk.push(g)}
+        var nn=showNew&&it.saleName?it.saleName:'',k=it.name.trim().toLowerCase()+'|'+nn.toLowerCase();
+        if(!pg[g].rows[k]){pg[g].rows[k]={name:it.name.trim(),nn:nn,qty:0};pg[g].keys.push(k)}
+        pg[g].rows[k].qty+=it.qty;
+      });
+      pk.sort(function(a,b){if(a==='No vendor')return 1;if(b==='No vendor')return -1;return a.localeCompare(b,undefined,{sensitivity:'base'})});
+      text.push('Packing list · '+today);
+      if(psc)text.push(psc.kind==='run'?fmtRange(psc.run.start,psc.run.end):psc.kind==='all'?'All runs':'Before runs');
+      csv.push(['Vendor','Unit'].concat(showNew?['New name']:[]).concat(['Quantity']));
+      var pu=0,pn=0;
+      pk.forEach(function(g){
+        text.push('',g.toUpperCase());
+        pg[g].keys.sort(function(a,b){return pg[g].rows[a].name.localeCompare(pg[g].rows[b].name,undefined,{sensitivity:'base'})}).forEach(function(k){
+          var r=pg[g].rows[k];pu+=r.qty;pn++;
+          text.push('• '+r.name+(r.nn?' (sells as '+r.nn+')':'')+': '+qf(r.qty));
+          csv.push([g==='No vendor'?'':g,r.name].concat(showNew?[r.nn]:[]).concat([r.qty]));
+        });
+      });
+      if(!pk.length)text.push('','Nothing to pack yet. Add units on the run first.');
+      else text.push('','Total: '+qf(pu)+(pu===1?' unit':' units')+' · '+pn+(pn===1?' line':' lines')+' · '+pk.length+(pk.length===1?' vendor':' vendors'));
+      return {text:text.join('\n'),csv:csv,name:'packing-list'};
+    }
+    if(what==='man'){
+      /* What the TP carries: names and quantities, never prices. It can be trimmed to the units that are going, or sent as a plain count of units, bags and boxes. */
+      var M=manLoad(),ms=manSt(M.mv),bags=Math.max(0,+ms.bags||0),boxes=Math.max(0,+ms.boxes||0),pk=[];
+      if(bags>0)pk.push('Bags: '+num.format(bags));
+      if(boxes>0)pk.push('Boxes: '+num.format(boxes));
+      text.push('Manifest · '+today);if(M.title)text.push(M.title);text.push('');
+      csv.push(['Item','Quantity']);
+      if(ms.mode==='count'){
+        var cu=ms.units!=null&&ms.units!==''?Math.max(0,+ms.units||0):M.total;
+        text.push('Units: '+qf(cu));pk.forEach(function(x){text.push(x)});
+        csv.push(['Units',cu]);
+      }else{
+        var mu=0,mc=0;
+        M.rows.forEach(function(r){if(ms.off[r.k])return;var q=manQty(ms,r);if(!(q>0))return;mu+=q;mc++;text.push('• '+r.name+': '+qf(q));csv.push([r.name,q])});
+        if(!M.rows.length)text.push(M.mv?'Nothing on this load yet.':'Nothing to list yet. Start a run and add units first.');
+        else if(!mc)text.push('No units ticked. Tick the ones that are going.');
+        else text.push('','Total: '+qf(mu)+(mu===1?' unit':' units')+' · '+mc+(mc===1?' item':' items'));
+        if(pk.length)text.push(pk.join(' · '));
+      }
+      if(bags>0)csv.push(['Bags',bags]);
+      if(boxes>0)csv.push(['Boxes',boxes]);
+      return {text:text.join('\n'),csv:csv,name:'manifest'+(M.slug?'-'+M.slug.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'')};
+    }
+    if(what==='stock'){
+      var sms=soldMap(),onlyIn=$('xStock').checked,showLeft=$('xLeft').checked;
+      var sl=items.filter(function(it){return it.locked&&it.saleName&&!(onlyIn&&onHand(it,sms)<=0)}).sort(function(a,b){return a.saleName.localeCompare(b.saleName,undefined,{sensitivity:'base'})});
+      text.push('Available · '+today,'');
+      csv.push(['Name'].concat(showLeft?['Available']:[]).concat(pr?['Price per unit']:[]));
+      sl.forEach(function(it){
+        var oh=onHand(it,sms);
+        text.push('• '+it.saleName+(showLeft?': '+(oh>0?qf(oh)+' available':'sold out'):'')+(pr?' · '+money.format(it.retail)+' per unit':''));
+        csv.push([it.saleName].concat(showLeft?[Math.max(0,oh)]:[]).concat(pr?[it.retail]:[]));
+      });
+      if(!sl.length)text.push('Nothing locked for sale yet.');
+      return {text:text.join('\n'),csv:csv,name:'available'};
+    }
+    if(what==='conv'){
+      var smc=soldMap(),vs=$('xVen').value,byHand=$('xQty').value==='hand',inStock=$('xStock').checked,which=$('xConvWhich').value,showCost=$('xCost').checked;
+      var cl=items.filter(function(it){
+        if(!it.saleName||(which!=='all'&&!it.locked))return false;
+        var v=vendorOf(it);
+        if(vs==='none'&&v)return false;
+        if(vs!=='all'&&vs!=='none'&&it.vendorId!==vs)return false;
+        return !(inStock&&onHand(it,smc)<=0);
+      }).sort(function(a,b){return a.saleName.localeCompare(b.saleName,undefined,{sensitivity:'base'})});
+      text.push('Conversion list · '+today,'');
+      csv.push(['Original name','New name','Status','Quantity'].concat(pr?['Retail price each','Retail total']:[]).concat(showCost?['Cost each']:[]));
+      var cu=0,cr=0;
+      cl.forEach(function(it){
+        var q=byHand?onHand(it,smc):it.qty;cu+=q;cr+=q*it.retail;
+        text.push('• '+it.name+' → '+it.saleName+': '+qf(q)+(pr?' × '+money.format(it.retail)+' = '+money.format(q*it.retail):'')+(showCost?' (cost '+money.format(it.price)+')':'')+(it.locked?'':' [draft]'));
+        csv.push([it.name,it.saleName,it.locked?'Locked':'Draft',q].concat(pr?[it.retail,q*it.retail]:[]).concat(showCost?[it.price]:[]));
+      });
+      if(!cl.length)text.push('Nothing converted yet.');
+      else text.push('','Total: '+qf(cu)+(cu===1?' unit':' units')+(pr?' · '+money.format(cr)+' at retail':''));
+      return {text:text.join('\n'),csv:csv,name:'conversion-list'};
+    }
+    if(what==='sales'){
+      var list=sales.slice().sort(function(a,b){return (a.at||0)-(b.at||0)}), units=0, rev=0;
+      text.push('Sales log · '+today,'');
+      csv.push(pr?['Date','Item','Original name','Quantity','Price per unit','Total']:['Date','Item','Original name','Quantity']);
+      list.forEach(function(s){
+        units+=s.qty;rev+=s.qty*s.priceSold;
+        text.push('• '+fmtDate(s.at)+' · '+s.name+(s.orig?' (was '+s.orig+')':'')+': '+qf(s.qty)+(pr?' × '+money.format(s.priceSold)+' = '+money.format(s.qty*s.priceSold):''));
+        csv.push(pr?[fmtDate(s.at),s.name,s.orig||'',s.qty,s.priceSold,s.qty*s.priceSold]:[fmtDate(s.at),s.name,s.orig||'',s.qty]);
+      });
+      if(!list.length)text.push('No sales recorded yet.');
+      else text.push('','Total: '+qf(units)+(units===1?' unit':' units')+(pr?' · '+money.format(rev):''));
+      return {text:text.join('\n'),csv:csv,name:'sales-log'};
+    }
+    var sm=soldMap(), vsel=$('xVen').value, hand=$('xQty').value==='hand', stock=$('xStock').checked;
+    var groups={}, order=[];
+    items.forEach(function(it){
+      var v=vendorOf(it);
+      if(vsel==='none'&&v)return;
+      if(vsel!=='all'&&vsel!=='none'&&it.vendorId!==vsel)return;
+      var oh=onHand(it,sm);
+      if(stock&&oh<=0)return;
+      var key=v?v.name:'No vendor';
+      if(!groups[key]){groups[key]=[];order.push(key)}
+      groups[key].push({name:it.name,qty:hand?oh:it.qty,price:it.price});
+    });
+    order.sort(function(a,b){if(a==='No vendor')return 1;if(b==='No vendor')return -1;return a.localeCompare(b,undefined,{sensitivity:'base'})});
+    var showHead=order.length>1||(order.length===1&&order[0]!=='No vendor');
+    text.push('Inventory · '+today);
+    csv.push(pr?['Vendor','Item','Quantity','Price each','Total']:['Vendor','Item','Quantity']);
+    var tu=0,tv=0;
+    order.forEach(function(k){
+      text.push('');if(showHead)text.push(k.toUpperCase());
+      groups[k].sort(function(a,b){return a.name.localeCompare(b.name,undefined,{sensitivity:'base'})}).forEach(function(r){
+        tu+=r.qty;tv+=r.qty*r.price;
+        text.push('• '+r.name+': '+qf(r.qty)+(pr?' × '+money.format(r.price)+' = '+money.format(r.qty*r.price):''));
+        csv.push(pr?[k==='No vendor'?'':k,r.name,r.qty,r.price,r.qty*r.price]:[k==='No vendor'?'':k,r.name,r.qty]);
+      });
+    });
+    if(!order.length)text.push('','Nothing to list.');
+    else text.push('','Total: '+qf(tu)+(tu===1?' unit':' units')+(pr?' · '+money.format(tv)+' · avg '+money.format(tu?tv/tu:0)+'/unit':''));
+    return {text:text.join('\n'),csv:csv,name:'inventory'+(vsel!=='all'&&vsel!=='none'&&vendors.some(function(v){return v.id===vsel})?'-'+vendors.find(function(v){return v.id===vsel}).name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'')};
+  }
+  var manWant='';
+  function fillMan(){
+    var sel=$('xMan'),cur=manWant||sel.value;manWant='';sel.textContent='';
+    function o(v,t){var e=document.createElement('option');e.value=v;e.textContent=t;sel.appendChild(e)}
+    var rs=runSorted(),ord={};rs.forEach(function(r,i){ord[r.id]=i});
+    tps.slice().sort(function(a,b){return (ord[a.runId]==null?999:ord[a.runId])-(ord[b.runId]==null?999:ord[b.runId])||(a.created||0)-(b.created||0)}).forEach(function(t){var r=runById(t.runId);o('t:'+t.id,'TP · '+t.name+(r?' · '+fmtRange(r.start,r.end):''))});
+    rs.forEach(function(r){o('r:'+r.id,'Whole run · '+fmtRange(r.start,r.end))});
+    if(!sel.options.length){o('','Nothing to list yet');return}
+    var has=function(v){return Array.prototype.some.call(sel.options,function(x){return x.value===v})};
+    if(!has(cur)){var sc=getScope(),t0=sc.kind==='run'?tps.filter(function(t){return t.runId===sc.run.id})[0]:null;cur=t0?'t:'+t0.id:(sc.kind==='run'&&has('r:'+sc.run.id)?'r:'+sc.run.id:sel.options[0].value)}
+    sel.value=cur;
+  }
+  function renderExport(){
+    if(tab!=='exp')return;
+    fillMan();
+    var ps=$('xPack'),pc=ps.value;ps.textContent='';
+    function po(v,t){var e=document.createElement('option');e.value=v;e.textContent=t;ps.appendChild(e)}
+    var prs=runSorted(),pleg=hasLegacy();
+    prs.forEach(function(r){po('r:'+r.id,fmtRange(r.start,r.end)+(r.closed?' · closed':''))});
+    if(pleg||!prs.length)po('legacy',pleg?'Before runs':'No run yet');
+    if(prs.length+(pleg?1:0)>1)po('all','All runs');
+    if(!Array.prototype.some.call(ps.options,function(x){return x.value===pc})){var psc0=getScope();pc=psc0.kind==='run'?'r:'+psc0.run.id:psc0.kind}
+    ps.value=pc;if(ps.selectedIndex<0)ps.selectedIndex=0;
+    var sel=$('xVen'),cur=sel.value||vFilter;sel.textContent='';
+    function o(v,t){var e=document.createElement('option');e.value=v;e.textContent=t;sel.appendChild(e)}
+    o('all','All vendors');
+    vendors.slice().sort(function(a,b){return a.name.localeCompare(b.name,undefined,{sensitivity:'base'})}).forEach(function(v){o(v.id,v.name)});
+    o('none','No vendor');
+    sel.value=Array.prototype.some.call(sel.options,function(x){return x.value===cur})?cur:'all';
+    exportOpts();
+    renderManEdit();
+    $('xText').value=buildExport().text;
+  }
+  function exportOpts(){
+    var w=$('xWhat').value;
+    $('xManOpts').style.display=w==='man'?'':'none';
+    $('xPackOpts').style.display=w==='pack'?'':'none';
+    $('xPriceWrap').style.display=(w==='man'||w==='pack')?'none':'';
+    $('xInvOpts').style.display=(w==='sales'||w==='man'||w==='pack')?'none':'';
+    $('xVQ').style.display=w==='stock'?'none':'';
+    $('xLeftWrap').style.display=w==='stock'?'':'none';
+    $('xConvOpts').style.display=w==='conv'?'':'none';
+    $('xCostWrap').style.display=w==='conv'?'':'none';
+  }
+  function refreshExportText(){if(tab==='exp'){exportOpts();$('xText').value=buildExport().text}}
+  ['xWhat','xMan','xManNew'].forEach(function(i){$(i).addEventListener('change',function(){renderManEdit(true)})});
+  $('xManMode').addEventListener('change',function(){manSt($('xMan').value).mode=this.value==='count'?'count':'list';renderManEdit(true);manChanged()});
+  $('xManPick').addEventListener('change',function(e){
+    var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k==null)return;
+    var M=manLoad(),ms=manSt(M.mv);if(e.target.checked)delete ms.off[k];else ms.off[k]=1;
+    var q=e.target.closest('.mrow').querySelector('[data-q]');if(q)q.disabled=!e.target.checked;
+    manAllLabel(M,ms);manChanged();
+  });
+  $('xManPick').addEventListener('input',function(e){
+    var k=e.target.getAttribute&&e.target.getAttribute('data-q');if(k==null)return;
+    var ms=manSt($('xMan').value),v=e.target.value;
+    if(v===''||+v===+e.target.getAttribute('data-full'))delete ms.qty[k];else ms.qty[k]=v;
+    manChanged();
+  });
+  $('xManAll').addEventListener('click',function(){
+    var M=manLoad(),ms=manSt(M.mv),on=M.rows.some(function(r){return !ms.off[r.k]});
+    ms.off={};if(on)M.rows.forEach(function(r){ms.off[r.k]=1});
+    renderManEdit(true);manChanged();
+  });
+  [['xManUnits','units'],['xManBags','bags'],['xManBoxes','boxes']].forEach(function(p){$(p[0]).addEventListener('input',function(){var ms=manSt($('xMan').value);if(this.value==='')delete ms[p[1]];else ms[p[1]]=this.value;manChanged()})});
+  $('xManReset').addEventListener('click',function(){delete manMem[$('xMan').value];renderManEdit(true);manChanged();toast('Manifest reset')});
+  ['xWhat','xVen','xQty','xPrice','xStock','xConvWhich','xCost','xLeft','xMan','xManNew','xPack','xPackNew'].forEach(function(i){$(i).addEventListener('change',refreshExportText)});
+  $('xCopy').addEventListener('click',async function(){
+    var t=$('xText').value;
+    try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into a message or email.')}
+    catch(e){var ta=$('xText');ta.removeAttribute('readonly');ta.focus();ta.select();ta.setAttribute('readonly','');toast('Text selected. Press and hold, then tap Copy.')}
+  });
+  $('xCsv').addEventListener('click',async function(){
+    var b=buildExport();
+    try{await saveFile(b.name+'-'+toInput(Date.now())+'.csv',csvOut(b.csv),'text/csv');toast('Saved')}
+    catch(e){var c=e&&e.code;toast(c==='declined'?'Download cancelled':c==='host_unavailable'?'This app cannot save files. Open the link in a browser.':'Could not download. Use Copy text instead.')}
+  });
+
+  /* ---------- runs ---------- */
+  var editRun=null,rArm=false;
+  function openRun(r,cb){
+    editRun=r||null;afterRun=(!r&&cb)||null;
+    $('dRunT').textContent=r?'Edit run':'New run';
+    $('rStart').value=toInput(r?r.start:Date.now());$('rEnd').value=toInput(r?r.end:Date.now());
+    $('rBudget').value=r&&r.budget?r.budget:'';
+    $('rDel').style.display=r?'':'none';$('rDel').textContent='Delete';
+    $('rHint').textContent=r?'Deleting a run keeps its orders and expenses. They move to Before runs.':(cb?'Start the run first. ':'')+'A new run starts clean, with its own money, vendors, orders and expenses. Earlier runs stay saved and you can switch back to them at the top.';
+    $('dRun').showModal();
+  }
+  $('runNew').addEventListener('click',function(){openRun(null)});
+  /* The close-out screen: confetti and the final numbers for the run. */
+  var dnText='';
+  function showDone(r,quiet){
+    var sc={kind:'run',run:r},pool=items.filter(function(it){return itemIn(it,sc)}),st=stats(pool),exp=expTotal(sc),comm=commTotal(sc),spent=st.spent+exp+comm,bud=budgetOf(sc),rem=bud-spent,ow=owedOf(null,sc),tp=tpTotal(sc);
+    var vn={};pool.forEach(function(it){if(vendorOf(it))vn[it.vendorId]=1});var vc=Object.keys(vn).length;
+    $('dnWhen').textContent=fmtRange(r.start,r.end);
+    $('dnBig').textContent=qf(st.bought);
+    $('dnCap').textContent=(st.bought===1?'unit':'units')+' brought in from '+vc+(vc===1?' vendor':' vendors');
+    var box=$('dnStats'),lines=['Run recap · '+fmtRange(r.start,r.end),'',qf(st.bought)+(st.bought===1?' unit':' units')+' from '+vc+(vc===1?' vendor':' vendors')];
+    box.textContent='';
+    function row(label,val,cls){var d=el('div','kvr'+(cls?' '+cls:''));d.appendChild(el('span','',label));d.appendChild(el('b','',val));box.appendChild(d);lines.push(label+': '+val)}
+    row('Run money',money.format(bud));
+    row('Product bought',money.format(st.spent));
+    if(exp>0)row('Run expenses',money.format(exp));
+    if(comm>0)row('Broker commissions',money.format(comm));
+    row('Total spent',money.format(spent),'tot');
+    if(bud>0)row(rem>=0?'Left over':'Over the run money',money.format(Math.abs(rem)),rem>=0?'good':'warn');
+    if(st.bought>0)row('Cost per unit, all in',money.format(spent/st.bought));
+    if(ow>0)row('Still to pay vendors',money.format(ow),'warn');
+    var bow=brOwed(sc);if(bow>0.004)row('Still to pay brokers',money.format(bow),'warn');
+    if(tp>0)row('TP estimate',money.format(tp),'est');
+    dnText=lines.join('\n');
+    var cf=$('dnConf');cf.textContent='';
+    var cols=['#86c45a','#b5e07a','#e3c267','#86c45a','#eef1e4','#6fd3a7'];
+    for(var i=0;i<(quiet?0:44);i++){
+      var c=document.createElement('i');
+      c.style.left=(Math.random()*100)+'%';c.style.background=cols[i%cols.length];
+      var cs=9+Math.random()*9;c.style.width=cs+'px';c.style.height=cs+'px';
+      c.style.animationDuration=(1.9+Math.random()*1.8)+'s';c.style.animationDelay=(Math.random()*1.1)+'s';
+      cf.appendChild(c);
+    }
+    $('dDone').showModal();
+  }
+  $('dnOk').addEventListener('click',function(){$('dDone').close()});
+  $('fxOn').checked=fxGet('off')!=='1';
+  $('fxOn').addEventListener('change',function(){fxSet('off',this.checked?'0':'1')});
+  $('fxNow').addEventListener('click',function(){playIntro(true).then(function(ok){if(!ok)toast(reduce?'Reduce motion is on, so the intro is off':'The intro could not load')})});
+  $('dnCopy').addEventListener('click',async function(){
+    try{await navigator.clipboard.writeText(dnText);toast('Recap copied')}catch(e){toast('Could not copy the recap')}
+  });
+  $('runRecap').addEventListener('click',function(){var sc=getScope();if(isClosed(sc))showDone(sc.run)});
+  var endArm=false;
+  $('runEnd').addEventListener('click',async function(){
+    var sc=getScope();if(sc.kind!=='run'||sc.run.closed)return;
+    if(!endArm){endArm=true;fxLoad(FX.cele[fxScene]).catch(function(){});this.textContent='Tap again to end the run';setTimeout(function(){endArm=false;$('runEnd').textContent='End this run'},3500);return}
+    endArm=false;this.textContent='End this run';
+    var r=sc.run,now=Date.now();
+    if(justRun&&justRun.id===r.id){justRun.closed=true;justRun.closedAt=now}
+    /* The celebration starts on this tap so it can play with sound; the recap comes up when it ends. */
+    try{if(navigator.vibrate)navigator.vibrate([70,50,70,50,180])}catch(e){}
+    var show=playFx(FX.cele[fxScene],{text:'RUN COMPLETE',small:true,shadeAt:.2,logoAt:.5,hold:500,sound:true,wait:3500});
+    if(await safe(function(){return db.doc('runs/'+r.id).set(runDocOf(r,{closed:true,closedAt:now}))})){
+      curRun=r.id;renderAll();
+      showDone(r,await show);
+    }else if(fxStop)fxStop();
+  });
+  $('runReopen').addEventListener('click',async function(){
+    var sc=getScope();if(!isClosed(sc))return;
+    var r=sc.run;
+    if(justRun&&justRun.id===r.id){justRun.closed=false}
+    if(await safe(function(){return db.doc('runs/'+r.id).set(runDocOf(r,{closed:undefined,closedAt:undefined}))})){curRun=r.id;renderAll();toast('Run reopened')}
+  });
+  $('runSel').addEventListener('change',function(){curRun=this.value;vView={mode:'list',id:null,vid:null};renderAll()});
+  $('rCancel').addEventListener('click',function(){afterRun=null;$('dRun').close()});
+  $('fRun').addEventListener('submit',async function(e){
+    e.preventDefault();
+    if(!$('rStart').value||!$('rEnd').value||$('rBudget').value==='')return;
+    var a=fromInput($('rStart').value),b=fromInput($('rEnd').value);if(b<a){var x=a;a=b;b=x}
+    var bud=Math.max(0,+$('rBudget').value||0);
+    var id=editRun?editRun.id:newId('r'),d=editRun?runDocOf(editRun,{start:a,end:b,budget:bud}):{start:a,end:b,budget:bud,created:Date.now()},wasNew=!editRun;
+    if(wasNew)justRun={id:id,start:a,end:b,budget:bud,created:d.created};
+    if(await safe(function(){return db.doc('runs/'+id).set(d)})){
+      $('dRun').close();
+      if(wasNew){
+        curRun=id;vView={mode:'list',id:null,vid:null};vFilter='all';renderAll();
+        if(afterRun){var f=afterRun;afterRun=null;f()}
+        else toast('Run started with '+money.format(bud)+'. Tap + Add units.');
+      }else toast('Saved');
+    }else if(wasNew)justRun=null;
+  });
+  $('rDel').addEventListener('click',async function(){
+    if(!editRun)return;
+    if(!rArm){rArm=true;this.textContent='Tap again to delete';setTimeout(function(){rArm=false;$('rDel').textContent='Delete'},3000);return}
+    rArm=false;var id=editRun.id;
+    if(await safe(function(){return db.doc('runs/'+id).delete()},'Run deleted')){$('dRun').close();if(curRun===id)curRun=undefined;if(justRun&&justRun.id===id)justRun=null;renderAll()}
+  });
+
+  /* ---------- expenses ---------- */
+  var editExp=null,eArm=false;
+  function openExp(x){
+    editExp=x||null;
+    $('dExpT').textContent=x?'Edit expense':'Add expense';
+    $('eName').value=x?x.name:'';$('eAmt').value=x?x.amount:'';$('eDate').value=toInput(x?x.at:Date.now());
+    $('eDel').style.display=x?'':'none';$('eDel').textContent='Delete';
+    $('eHint').textContent=x?'On '+runLabel(x.runId)+'.':'Goes on '+scopeLabel(getScope())+' and comes out of that run’s money.';
+    $('dExp').showModal();
+  }
+  function setSeg(x){rSeg=x;renderVendors();updateFab()}
+  $('segTp').addEventListener('click',function(){setSeg('tp')});
+  $('segBr').addEventListener('click',function(){setSeg('br')});
+  $('kvBr').addEventListener('click',function(){setSeg('br')});
+  $('kvBr').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setSeg('br')}});
+  $('kvBrOwed').addEventListener('click',function(){setSeg('br')});
+  $('kvBrOwed').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setSeg('br')}});
+
+  /* ---------- brokers ---------- */
+  var editBr=null,brArm=false,brSc=null,brDue=0;
+  function brPicked(){return Array.prototype.filter.call($('brVens').querySelectorAll('input'),function(c){return c.checked}).map(function(c){return c.value})}
+  function updBr(){
+    var byVen=$('brScope').value==='vendors';
+    $('brVens').style.display=byVen?'':'none';
+    var probe={runId:brSc.kind==='run'?brSc.run.id:'',scope:byVen?'vendors':'run',vendorIds:brPicked()},u=brUnits(probe),r=+$('brRate').value||0;
+    $('brLineT').textContent=qf(u)+(u>0&&u<=1?' unit':' units')+' so far × '+money.format(r);
+    $('brLine').textContent=money.format(u*r);
+    var pd=Math.max(0,+$('brPaid').value||0),owe=u*r-pd;brDue=u*r;
+    $('brOweT').textContent=owe<-0.004?'Paid over by':'Still to pay';
+    $('brOwe').textContent=money.format(Math.abs(owe)<0.005?0:Math.abs(owe));
+  }
+  function openBr(b){
+    editBr=b||null;
+    brSc=b?(runById(b.runId)?{kind:'run',run:runById(b.runId)}:{kind:'legacy'}):getScope();
+    $('dBrT').textContent=b?'Edit broker':'Add broker';
+    $('brName').value=b?b.name:'';$('brRate').value=b?b.rate:'';
+    $('brScope').value=b&&b.scope==='vendors'?'vendors':'run';
+    $('brPaid').value=b&&b.paid?b.paid:'';$('brPaidWrap').style.display=b?'':'none';
+    fillBrNames();
+    var box=$('brVens');box.textContent='';
+    var vl=vsort();
+    if(!vl.length)box.appendChild(el('div','hint','No vendors yet. Add units from a vendor first, then come back and pick it.'));
+    vl.forEach(function(v){
+      var lb=el('label','chk'),c=document.createElement('input');c.type='checkbox';c.value=v.id;c.checked=!!(b&&b.vendorIds.indexOf(v.id)>-1);
+      lb.appendChild(c);lb.appendChild(document.createTextNode(' '+v.name));box.appendChild(lb);
+    });
+    $('brDel').style.display=b?'':'none';$('brDel').textContent='Delete';
+    var h=$('brHint');h.className='hint';h.textContent='The commission adds up by itself as units are added, and it comes out of the run money. You can have a broker for the whole run and others for certain vendors at the same time.';
+    updBr();$('dBr').showModal();
+  }
+  $('brRate').addEventListener('input',updBr);
+  $('brPaid').addEventListener('input',updBr);
+  $('brPaidAll').addEventListener('click',function(){$('brPaid').value=brDue>0?(Math.round(brDue*100)/100).toFixed(2):'';updBr()});
+  $('brScope').addEventListener('change',updBr);
+  $('brVens').addEventListener('change',updBr);
+  $('brName').addEventListener('change',function(){
+    if(editBr||$('brRate').value!=='')return;
+    var n=this.value.trim().toLowerCase(),past=brokers.filter(function(x){return x.name.toLowerCase()===n}).sort(function(a,b){return (b.created||0)-(a.created||0)})[0];
+    if(past){$('brRate').value=past.rate;updBr()}
+  });
+  $('brCancel').addEventListener('click',function(){$('dBr').close()});
+  /* broker for one vendor, from the vendor's page */
+  var vbCtx=null;
+  $('vdBrSet').addEventListener('click',function(){
+    var sc=getScope(),v=vendors.find(function(x){return x.id===vView.id});if(sc.kind!=='run'||!v)return;
+    vbCtx={runId:sc.run.id,vid:v.id};
+    $('dVBT').textContent='Broker for '+v.name;
+    fillBrNames();fillBrSel($('vbSel'),sc.run.id,v.id);
+    $('vbNew').style.display='none';$('vbName').value='';$('vbRate').value='';
+    var h=$('vbHint');h.className='hint';h.textContent='The broker earns the commission on every unit bought from '+v.name+' on this run. It comes out of the run money.';
+    $('dVB').showModal();
+  });
+  $('vbSel').addEventListener('change',function(){$('vbNew').style.display=this.value==='__new'?'':'none';if(this.value==='__new')$('vbName').focus()});
+  $('vbName').addEventListener('change',function(){if($('vbRate').value!=='')return;var r=brPastRate(this.value);if(r!=null)$('vbRate').value=r});
+  $('vbCancel').addEventListener('click',function(){$('dVB').close()});
+  $('fVB').addEventListener('submit',async function(e){
+    e.preventDefault();if(!vbCtx)return;
+    var ch=$('vbSel').value,nm=$('vbName').value.trim(),rs=$('vbRate').value,bad=brChoiceBad(ch,nm,rs);
+    if(bad){var h=$('vbHint');h.className='hint bad';h.textContent=bad;return}
+    if(await setVendorBroker(vbCtx.runId,vbCtx.vid,ch,nm,+rs)){$('dVB').close();toast('Saved');renderAll()}
+  });
+  $('fBr').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var name=$('brName').value.trim(),rate=+$('brRate').value,byVen=$('brScope').value==='vendors',vids=byVen?brPicked():[];
+    if(!name||$('brRate').value===''||!(rate>=0))return;
+    if(byVen&&!vids.length){var h=$('brHint');h.className='hint bad';h.textContent='Tick at least one vendor, or choose every unit on this run.';return}
+    var wasEdit=!!editBr,id=wasEdit?editBr.id:newId('b'),runId=wasEdit?editBr.runId||'':'';
+    if(!wasEdit){var r=useRun();if(!r)return;runId=r.id}
+    var rest=brokers.filter(function(x){return x.id!==id&&x.runId===runId}),lockd=rest.find(function(x){return x.scope!=='vendors'}),bh=$('brHint');
+    if(lockd){bh.className='hint bad';bh.textContent=lockd.name+' is locked as the broker for this whole run. Change or delete '+lockd.name+' first.';return}
+    if(!byVen&&rest.length){bh.className='hint bad';bh.textContent='This run already has brokers on certain vendors ('+rest.map(function(x){return x.name}).join(', ')+'). Delete them first to lock one broker for the whole run.';return}
+    var d={runId:runId,name:name,rate:rate,scope:byVen?'vendors':'run',vendorIds:vids,created:wasEdit&&editBr.created||Date.now(),paid:wasEdit?Math.max(0,+$('brPaid').value||0):0};
+    if(await putBroker(id,d)){$('dBr').close();toast(wasEdit?'Saved':byVen?'Broker added':name+' is locked as the broker for this run');renderAll()}
+  });
+  $('brDel').addEventListener('click',async function(){
+    if(!editBr)return;
+    if(!brArm){brArm=true;this.textContent='Tap again to delete';setTimeout(function(){brArm=false;$('brDel').textContent='Delete'},3000);return}
+    brArm=false;var id=editBr.id;
+    if(await safe(function(){return db.doc('brokers/'+id).delete()},'Broker deleted')){brokers=brokers.filter(function(x){return x.id!==id});$('dBr').close();renderAll()}
+  });
+  $('kvTp').addEventListener('click',function(){setSeg('tp')});
+  $('kvTp').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setSeg('tp')}});
+
+  /* ---------- TP (transport) ---------- */
+  var editTp=null,tArm=false,tpSc=null,tpFu=0;
+  function updT(){
+    var p=+$('tPrice').value||0,u=(editTp?tpUnits(editTp):0)+(tpFu>0&&$('tAll').checked?tpFu:0);
+    $('tLineT').textContent=qf(u)+(u===1?' unit':' units')+' × '+money.format(p);
+    $('tLine').textContent=money.format(u*p);
+  }
+  function openTp(t){
+    editTp=t||null;
+    tpSc=t?(runById(t.runId)?{kind:'run',run:runById(t.runId)}:{kind:'legacy'}):getScope();
+    $('dTpT').textContent=t?'Edit TP':'Add TP';
+    $('tName').value=t?t.name:'';$('tPrice').value=t?t.price:'';
+    var dlst=$('tNames'),seen={};dlst.textContent='';
+    tps.forEach(function(x){var k=x.name.toLowerCase();if(seen[k]||tpIn(x,tpSc))return;seen[k]=1;var o=document.createElement('option');o.value=x.name;dlst.appendChild(o)});
+    tpFu=tpFree(tpSc).reduce(function(a,it){return a+it.qty},0);
+    $('tAllWrap').style.display=tpFu>0?'':'none';
+    $('tAll').checked=!t&&tpFu>0&&!tps.some(function(x){return tpIn(x,tpSc)});
+    $('tAllT').textContent='Count the '+qf(tpFu)+(tpFu===1?' unit':' units')+' already on this run that '+(tpFu===1?'has':'have')+' no TP';
+    $('tDel').style.display=t?'':'none';$('tDel').textContent='Delete';$('tMan').style.display=t?'':'none';
+    var h=$('tHint');h.className='hint';h.textContent='Units you add from now on can go on this TP and the estimate adds up by itself. It is only an estimate and never comes out of the run money.';
+    updT();$('dTp').showModal();
+  }
+  $('tPrice').addEventListener('input',updT);
+  $('tAll').addEventListener('change',updT);
+  $('tName').addEventListener('change',function(){
+    if(editTp||$('tPrice').value!=='')return;
+    var n=this.value.trim().toLowerCase(),past=tps.filter(function(x){return x.name.toLowerCase()===n}).sort(function(a,b){return (b.created||0)-(a.created||0)})[0];
+    if(past){$('tPrice').value=past.price;updT()}
+  });
+  $('tCancel').addEventListener('click',function(){$('dTp').close()});
+  $('tMan').addEventListener('click',function(){if(!editTp)return;manWant='t:'+editTp.id;$('dTp').close();$('xWhat').value='man';setTab('exp');renderExport()});
+  $('fTp').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var name=$('tName').value.trim(),price=+$('tPrice').value;
+    if(!name||$('tPrice').value===''||!(price>=0))return;
+    var sc=tpSc,wasEdit=!!editTp,id=wasEdit?editTp.id:newId('t');
+    if(tps.some(function(x){return x.id!==id&&tpIn(x,sc)&&x.name.toLowerCase()===name.toLowerCase()})){var h=$('tHint');h.className='hint bad';h.textContent='That TP is already on this run. Tap it in the list to change its price.';return}
+    var runId=wasEdit?editTp.runId||'':'';
+    if(!wasEdit){var r=useRun();if(!r)return;runId=r.id;sc={kind:'run',run:r}}
+    var d={runId:runId,name:name,price:price,created:wasEdit&&editTp.created||Date.now()};
+    var addAll=tpFu>0&&$('tAll').checked,free=addAll?tpFree(sc):[];
+    justTp={id:id,runId:runId,name:name,price:price,created:d.created};
+    if(!await safe(function(){return db.doc('tps/'+id).set(d)})){justTp=null;return}
+    for(var i=0;i<free.length;i++){if(!await saveItem(free[i].id,itemDoc(free[i],{tpId:id})))break}
+    if(!wasEdit)lastTp=id;
+    $('dTp').close();toast(wasEdit?'Saved':'TP added. New units count toward it.');renderAll();
+  });
+  $('tDel').addEventListener('click',async function(){
+    if(!editTp)return;
+    if(!tArm){tArm=true;this.textContent='Tap again to delete';setTimeout(function(){tArm=false;$('tDel').textContent='Delete'},3000);return}
+    tArm=false;var id=editTp.id;
+    if(await safe(function(){return db.doc('tps/'+id).delete()},'TP deleted')){$('dTp').close();if(lastTp===id)lastTp=null;if(justTp&&justTp.id===id)justTp=null}
+  });
+  $('segVen').addEventListener('click',function(){setSeg('ven')});
+  $('segExp').addEventListener('click',function(){setSeg('exp')});
+  $('kvExp').addEventListener('click',function(){setSeg('exp')});
+  $('kvExp').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setSeg('exp')}});
+  $('eCancel').addEventListener('click',function(){$('dExp').close()});
+  $('fExp').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var name=$('eName').value.trim(),amt=+$('eAmt').value;
+    if(!name||!(amt>=0)||$('eAmt').value===''||!$('eDate').value)return;
+    var runId=editExp?editExp.runId:'';
+    if(!editExp){var r=useRun();if(!r)return;runId=r.id}
+    var id=editExp?editExp.id:newId('e'),wasEdit=!!editExp;
+    if(await safe(function(){return db.doc('expenses/'+id).set({runId:runId||'',name:name,amount:amt,at:fromInput($('eDate').value)})})){$('dExp').close();toast(wasEdit?'Saved':'Expense added');renderAll()}
+  });
+  $('eDel').addEventListener('click',async function(){
+    if(!editExp)return;
+    if(!eArm){eArm=true;this.textContent='Tap again to delete';setTimeout(function(){eArm=false;$('eDel').textContent='Delete'},3000);return}
+    eArm=false;var id=editExp.id;
+    if(await safe(function(){return db.doc('expenses/'+id).delete()},'Expense deleted'))$('dExp').close();
+  });
+
+  /* ---------- share, files, backup ---------- */
+  async function saveFile(name,text,mime){
+    if(dl){await dl.save({filename:name,data:text});return}
+    var blob=new Blob([text],{type:mime});
+    try{
+      var f=new File([blob],name,{type:mime});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+    }catch(e){if(e&&e.name==='AbortError')throw {code:'declined'}}
+    var a=document.createElement('a'),u=URL.createObjectURL(blob);
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  }
+  $('xShare').addEventListener('click',async function(){
+    try{await navigator.share({text:$('xText').value})}catch(e){if(!e||e.name!=='AbortError')toast('Could not open sharing. Use Copy text instead.')}
+  });
+  function backupData(){
+    var d={app:'kova',version:1,savedAt:Date.now(),settings:{main:{startingBalance:startBal}},items:{},vendors:{},orders:{},sales:{},runs:{},expenses:{},tps:{},brokers:{}};
+    items.forEach(function(it){d.items[it.id]=itemDoc(it)});
+    vendors.forEach(function(v){d.vendors[v.id]={name:v.name,created:v.created||0}});
+    orders.forEach(function(o){var x={vendorId:o.vendorId,date:o.date,status:o.status};if(o.paidAt)x.paidAt=o.paidAt;if(o.runId)x.runId=o.runId;d.orders[o.id]=x});
+    sales.forEach(function(q){var x={itemId:q.itemId||'',name:q.name,qty:q.qty,cost:q.cost,priceSold:q.priceSold,at:q.at||0};if(q.orig)x.orig=q.orig;d.sales[q.id]=x});
+    runs.forEach(function(r){d.runs[r.id]=runDocOf(r)});
+    expenses.forEach(function(x){d.expenses[x.id]={runId:x.runId||'',name:x.name,amount:x.amount,at:x.at||0}});
+    brokers.forEach(function(b){d.brokers[b.id]={runId:b.runId||'',name:b.name,rate:b.rate,scope:b.scope,vendorIds:b.vendorIds.slice(),created:b.created||0,paid:+b.paid||0}});
+    tps.forEach(function(t){d.tps[t.id]={runId:t.runId||'',name:t.name,price:t.price,created:t.created||0}});
+    return d;
+  }
+  function bkHint(){
+    var last=null;try{last=+localStorage.getItem('kova.lastBackup')||null}catch(e){}
+    $('bkHint').textContent=isLocal?'Everything is stored on this phone only. Save a backup file now and then and keep it somewhere safe. To share with a teammate, send them the file. Update adds the file to what is already on the phone. Restore replaces everything on the phone with the file. Last backup: '+(last?fmtDate(last):'never')+'.':'Saves a copy of all the data as a file. You can load that file into the standalone app.';
+  }
+  $('bkSave').addEventListener('click',async function(){
+    try{
+      await saveFile('da-run-backup-'+toInput(Date.now())+'.json',JSON.stringify(backupData()),'application/json');
+      try{localStorage.setItem('kova.lastBackup',String(Date.now()))}catch(e){}
+      bkHint();toast('Backup saved');
+    }catch(e){toast(e&&e.code==='declined'?'Backup cancelled':'Could not save the backup')}
+  });
+  var bkArm=false,bkPending=null,bkMode='replace',bkT=0;
+  function bkReset(){bkArm=false;bkPending=null;clearTimeout(bkT);$('bkLoad').textContent='Restore from a backup';$('bkMerge').textContent='Update from a teammate’s file'}
+  /* Replace swaps everything for the file. Update keeps what is on this phone and adds or refreshes what the file has. */
+  function bkClick(mode){
+    if(bkPending&&bkArm&&bkMode===mode){
+      var d=bkPending;bkReset();
+      try{db.restore(d,mode==='merge');toast(mode==='merge'?'Updated from the file':'Backup restored')}catch(e){toast('Could not load it. Storage on this phone may be full.')}
+      return;
+    }
+    bkReset();bkMode=mode;$('bkFile').value='';$('bkFile').click();
+  }
+  $('bkLoad').addEventListener('click',function(){bkClick('replace')});
+  $('bkMerge').addEventListener('click',function(){bkClick('merge')});
+  $('bkFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      var d=null;try{d=JSON.parse(rd.result)}catch(e){}
+      if(!d||typeof d!=='object'||!d.items||typeof d.items!=='object'){toast('That file is not a backup from this app');return}
+      bkPending=d;bkArm=true;
+      if(bkMode==='merge'){
+        var ni=Object.keys(d.items).filter(function(k){return !items.some(function(i){return i.id===k})}).length;
+        var ns=Object.keys(d.sales||{}).filter(function(k){return !sales.some(function(q){return q.id===k})}).length;
+        $('bkMerge').textContent='Tap again to add '+ni+' new '+(ni===1?'item':'items')+' and '+ns+' new '+(ns===1?'sale':'sales');
+      }else $('bkLoad').textContent='Tap again to replace everything with '+Object.keys(d.items).length+' items';
+      bkT=setTimeout(function(){if(bkArm)bkReset()},8000);
+    };
+    rd.onerror=function(){toast('Could not read that file')};
+    rd.readAsText(f);
+  });
+
+  /* ---------- tabs and filters ---------- */
+  function enter(id){var e=$(id);e.classList.remove('enter');void e.offsetWidth;e.classList.add('enter')}
+  function setTab(t){
+    tab=t;
+    document.querySelector('.tabs').style.setProperty('--i',{inv:0,ven:1,conv:2,sales:3,exp:4,guide:5}[t]);
+    enter({inv:'vInv',ven:'vVen',conv:'vConv',sales:'vSales',exp:'vExp',guide:'vGuide'}[t]);
+    $('tInv').classList.toggle('on',t==='inv');$('tVen').classList.toggle('on',t==='ven');$('tSales').classList.toggle('on',t==='sales');$('tExp').classList.toggle('on',t==='exp');$('tConv').classList.toggle('on',t==='conv');$('vConv').hidden=t!=='conv';
+    $('vExp').hidden=t!=='exp';
+    $('tGuide').classList.toggle('on',t==='guide');$('vGuide').hidden=t!=='guide';
+    if(t==='guide'){$('gDot').hidden=true;try{localStorage.setItem('kova.guide.seen','1')}catch(e){}}
+    $('vInv').hidden=t!=='inv';$('vVen').hidden=t!=='ven';$('vSales').hidden=t!=='sales';
+    updateFab();
+  }
+  $('tInv').addEventListener('click',function(){setTab('inv')});
+  $('tGuide').addEventListener('click',function(){setTab('guide');window.scrollTo(0,0)});
+  try{$('gDot').hidden=localStorage.getItem('kova.guide.seen')==='1'}catch(e){}
+  /* Guide buttons jump to the place the step talks about. */
+  $('vGuide').addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.go');if(!b)return;
+    var p=b.getAttribute('data-go').split(':');
+    $({inv:'tInv',ven:'tVen',conv:'tConv',sales:'tSales',exp:'tExp'}[p[0]]).click();
+    if(p[0]==='ven'&&p[1])setSeg(p[1]);
+    window.scrollTo(0,0);
+  });
+  /* One step open at a time keeps the list short. */
+  Array.prototype.forEach.call(document.querySelectorAll('#vGuide .gd'),function(d){d.addEventListener('toggle',function(){if(!d.open)return;Array.prototype.forEach.call(document.querySelectorAll('#vGuide .gd'),function(o){if(o!==d)o.open=false})})});
+  $('tSales').addEventListener('click',function(){setTab('sales')});
+  $('tVen').addEventListener('click',function(){vView={mode:'list',id:null,vid:null};setTab('ven');renderVenViews()});
+  $('vdBack').addEventListener('click',function(){vView={mode:'list',id:null,vid:null};renderVenViews()});
+  $('odBack').addEventListener('click',function(){vView={mode:'vendor',id:vView.vid,vid:vView.vid};renderVenViews()});
+  $('vdEdit').addEventListener('click',function(){var v=vendors.find(function(x){return x.id===vView.id});if(v)openVendor(v)});
+  function setPaid(o,paid){
+    var d={vendorId:o.vendorId,date:o.date,status:paid?'paid':'open'};if(paid)d.paidAt=Date.now();if(o.runId)d.runId=o.runId;
+    return safe(function(){return db.doc('orders/'+o.id).set(d)});
+  }
+  $('odPay').addEventListener('click',async function(){
+    var o=getOrder(vView.id);if(!o)return;
+    var pay=o.status!=='paid';
+    if(await setPaid(o,pay))toast(pay?'Marked paid':'Order reopened');
+  });
+  var payArm=false;
+  $('vdPayAll').addEventListener('click',async function(){
+    if(!payArm){payArm=true;this.textContent='Tap again to confirm';setTimeout(function(){payArm=false;$('vdPayAll').textContent='Mark all open orders paid'},3000);return}
+    payArm=false;$('vdPayAll').textContent='Mark all open orders paid';
+    var psc=getScope(),open=orders.filter(function(o){return o.vendorId===vView.id&&o.status!=='paid'&&orderIn(o,psc)});
+    for(var i=0;i<open.length;i++){if(!await setPaid(open[i],true))return}
+    toast('All open orders marked paid');
+  });
+  function orderText(o){
+    var v=vendors.find(function(x){return x.id===o.vendorId}),ls=orderLines(o.id),u=0,t=0;
+    var out=['Order · '+(v?v.name:'No vendor')+' · '+fmtDate(o.date),''];
+    ls.forEach(function(l){u+=l.qty;t+=l.qty*l.price;out.push('• '+l.name+': '+num.format(l.qty)+' × '+money.format(l.price)+' = '+money.format(l.qty*l.price))});
+    out.push('','Total: '+num.format(u)+(u===1?' unit':' units')+' · '+money.format(t));
+    return out.join('\n');
+  }
+  $('odCopy').addEventListener('click',async function(){
+    var o=getOrder(vView.id);if(!o)return;
+    try{await navigator.clipboard.writeText(orderText(o));toast('Order copied')}
+    catch(e){toast('Could not copy. Use the Export tab to select the text.')}
+  });
+  var ordArm=false;
+  $('odDel').addEventListener('click',async function(){
+    var o=getOrder(vView.id);if(!o)return;
+    var ls=orderLines(o.id);
+    if(!ordArm){ordArm=true;this.textContent='Tap again to delete order and '+ls.length+' items';setTimeout(function(){ordArm=false;$('odDel').textContent='Delete order'},3500);return}
+    ordArm=false;$('odDel').textContent='Delete order';
+    for(var i=0;i<ls.length;i++){var id=ls[i].id;if(!await safe(function(){return db.doc('items/'+id).delete()}))return}
+    if(await safe(function(){return db.doc('orders/'+o.id).delete()},'Order deleted')){vView={mode:'vendor',id:vView.vid,vid:vView.vid};renderVenViews()}
+  });
+  $('stockSend').addEventListener('click',function(){$('xWhat').value='stock';setTab('exp');$('xVen').value='';renderExport()});
+  $('tConv').addEventListener('click',function(){setTab('conv');renderConv()});
+  $('odConv').addEventListener('click',function(){var o=getOrder(vView.id);if(!o)return;cvF='o:'+o.id;$('cvQ').value='';setTab('conv');renderConv()});
+  $('tExp').addEventListener('click',function(){setTab('exp');$('xVen').value='';renderExport()});
+  $('vf').addEventListener('change',function(){vFilter=this.value;renderInv()});
+  $('vEdit').addEventListener('click',function(){var v=vendors.find(function(x){return x.id===vFilter});if(v)openVendor(v)});
+
+  /* ---------- vendor dialog ---------- */
+  var editingV=null,vArm=false;
+  function openVendor(v){
+    editingV=v||null;
+    $('dVenT').textContent=v?'Edit vendor':'Add vendor';
+    $('vName').value=v?v.name:'';
+    $('vDel').style.display=v?'':'none';
+    $('vHint').textContent=v?'Deleting a vendor keeps its items and moves them to No vendor.':'After saving, you can add what you bought from this vendor.';
+    $('dVen').showModal();
+  }
+  $('vCancel').addEventListener('click',function(){$('dVen').close()});
+  $('fVen').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var name=$('vName').value.trim();if(!name)return;
+    var dup=vendors.find(function(v){return v.name.toLowerCase()===name.toLowerCase()&&(!editingV||v.id!==editingV.id)});
+    if(dup){toast('That vendor already exists');return}
+    var id=editingV?editingV.id:newId('v');
+    var wasNew=!editingV;
+    if(await safe(function(){return db.doc('vendors/'+id).set({name:name,created:editingV&&editingV.created||Date.now()})})){
+      $('dVen').close();
+      if(wasNew){vFilter=id;setTab('inv');renderInv();toast('Now add what you bought from '+name)}
+      else toast('Saved');
+    }
+  });
+  $('vDel').addEventListener('click',async function(){
+    if(!editingV)return;
+    if(!vArm){vArm=true;this.textContent='Tap again to delete';setTimeout(function(){vArm=false;$('vDel').textContent='Delete'},3000);return}
+    vArm=false;$('vDel').textContent='Delete';
+    var id=editingV.id;
+    if(await safe(function(){return db.doc('vendors/'+id).delete()},'Vendor deleted')){$('dVen').close();if(vFilter===id)vFilter='all'}
+  });
+  $('q').addEventListener('input',renderInv);
+  $('sort').addEventListener('change',renderInv);
+
+  /* ---------- storage on this phone ---------- */
+  function localDb(){
+    var KEY='kova.data.v1',cols=['items','vendors','orders','sales','runs','expenses','tps','brokers','settings'],data={},subs=[];
+    function load(){
+      try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){data={}}
+      if(!data||typeof data!=='object')data={};
+      cols.forEach(function(c){if(!data[c]||typeof data[c]!=='object')data[c]={}});
+    }
+    function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+    function snap(id,d){return {id:id,exists:d!==undefined,data:function(){return d}}}
+    function emit(c){subs.forEach(function(q){if(q.c===c)q.fn()})}
+    load();
+    window.addEventListener('storage',function(e){if(e.key===KEY){load();cols.forEach(emit)}});
+    return {
+      collection:function(c){return {onSnapshot:function(cb){var q={c:c,fn:function(){cb({docs:Object.keys(data[c]||{}).map(function(k){return snap(k,data[c][k])})})}};subs.push(q);setTimeout(q.fn,0);return function(){}}}},
+      doc:function(path){var p=path.split('/'),c=p[0],id=p[1];return {
+        onSnapshot:function(cb){var q={c:c,fn:function(){cb(snap(id,(data[c]||{})[id]))}};subs.push(q);setTimeout(q.fn,0);return function(){}},
+        set:function(d){return new Promise(function(res,rej){var old=data[c][id];try{data[c][id]=JSON.parse(JSON.stringify(d));persist();emit(c);res()}catch(e){if(old===undefined)delete data[c][id];else data[c][id]=old;rej(e)}})},
+        delete:function(){return new Promise(function(res,rej){try{delete data[c][id];persist();emit(c);res()}catch(e){rej(e)}})}
+      }},
+      restore:function(d,merge){
+        var keep=data,next={};
+        cols.forEach(function(c){
+          var inc=(d&&d[c]&&typeof d[c]==='object')?JSON.parse(JSON.stringify(d[c])):{};
+          if(merge&&c==='settings'&&keep[c].main)inc={};
+          next[c]=merge?Object.assign({},keep[c],inc):inc;
+        });
+        data=next;try{persist()}catch(e){data=keep;throw e}cols.forEach(emit);
+      }
+    };
+  }
+
+  /* ---------- live data ---------- */
+  function setSync(t){$('sync').textContent=t}
+  async function start(){
+    renderAll();
+    var inClaude=!!(window.claude&&window.claude.use),timer=null;
+    if(inClaude){
+      timer=setTimeout(function(){setSync('Can’t reach saved data yet…')},10000);
+      db=await window.claude.use('db');
+      if(!db){clearTimeout(timer);setSync('Offline');var b=$('banner');b.style.display='block';b.textContent='Saved data is not available in this view. Open the page from the shared link while signed in.';renderAll();return}
+      window.claude.use('downloads').then(function(x){if(x){dl=x;$('xCsv').hidden=false}else $('bkCard').hidden=true},function(){$('bkCard').hidden=true});
+    }else{
+      isLocal=true;
+      try{db=localDb()}catch(e){setSync('Storage is off');var bb=$('banner');bb.style.display='block';bb.textContent='This browser is blocking storage, so nothing can be saved. Turn off private browsing and open the app again.';return}
+      $('xCsv').hidden=false;$('bkLoad').hidden=false;$('bkMergeWrap').hidden=false;
+      if(navigator.share)$('xShare').hidden=false;
+      try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+      if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+    }
+    bkHint();
+    function done(k){loaded[k]=true;clearTimeout(timer);setSync(isLocal?'Saved on this phone':'Synced');renderAll()}
+    function fail(){setSync('Sync error')}
+    db.collection('items').onSnapshot(function(snap){
+      items=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,name:x.name||'',qty:+x.qty||0,price:+x.price||0,star:!!x.star,vendorId:x.vendorId||'',orderId:x.orderId||'',runId:x.runId||'',tpId:x.tpId||'',created:x.created,saleName:x.saleName||'',retail:+x.retail||0,locked:!!x.locked,lockedAt:x.lockedAt}});
+      done('items');
+    },fail);
+    db.collection('vendors').onSnapshot(function(snap){
+      vendors=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,name:x.name||'',created:x.created}});
+      done('vendors');
+    },fail);
+    db.collection('orders').onSnapshot(function(snap){
+      orders=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,vendorId:x.vendorId||'',date:x.date||0,status:x.status==='paid'?'paid':'open',paidAt:x.paidAt,runId:x.runId||''}});
+      done('orders');
+    },fail);
+    db.collection('runs').onSnapshot(function(snap){
+      runs=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,start:+x.start||0,end:+x.end||+x.start||0,budget:+x.budget||0,created:x.created,closed:!!x.closed,closedAt:x.closedAt}});
+      done('runs');
+    },fail);
+    db.collection('expenses').onSnapshot(function(snap){
+      expenses=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,runId:x.runId||'',name:x.name||'',amount:+x.amount||0,at:x.at||0}});
+      done('expenses');
+    },fail);
+    db.collection('brokers').onSnapshot(function(snap){
+      brokers=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,runId:x.runId||'',name:x.name||'',rate:+x.rate||0,scope:x.scope==='vendors'?'vendors':'run',vendorIds:Array.isArray(x.vendorIds)?x.vendorIds:[],created:x.created,paid:+x.paid||0}});
+      done('brokers');
+    },fail);
+    db.collection('tps').onSnapshot(function(snap){
+      tps=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,runId:x.runId||'',name:x.name||'',price:+x.price||0,created:x.created}});
+      done('tps');
+    },fail);
+    db.collection('sales').onSnapshot(function(snap){
+      sales=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,itemId:x.itemId,name:x.name||'',qty:+x.qty||0,cost:+x.cost||0,priceSold:+x.priceSold||0,at:x.at,orig:x.orig||''}});
+      done('sales');
+    },fail);
+    db.doc('settings/main').onSnapshot(function(snap){
+      startBal=snap.exists?(+(snap.data()||{}).startingBalance||0):0;
+      done('settings');
+    },fail);
+  }
+  start();
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
