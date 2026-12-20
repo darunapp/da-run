@@ -373,7 +373,7 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
       <div class="l">Intro</div>
       <label class="chk"><input type="checkbox" id="fxOn" checked> Play the intro when the app opens</label>
       <label class="chk"><input type="checkbox" id="fxTap" checked> Wait for a tap so the intro plays with sound</label>
-      <div class="hint">Phones only allow sound after a tap, so the app opens on a Tap to start screen. Untick it and the intro plays right away, silent on most phones. Two intros take turns.</div>
+      <div class="hint">Phones only let sound start after a tap, so the app opens on a Tap to start screen. The sound follows the ringer: on silent, it stays silent. Untick this and the intro plays right away, without sound on most phones. Two intros take turns.</div>
       <div class="acts"><button type="button" id="fxNow">Play it now</button></div>
     </div>
   </section>
@@ -416,7 +416,7 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
   <video id="fxV" playsinline preload="auto"></video>
   <div id="fxShade"></div>
   <div id="fxLogo"><div class="dashL" id="fxWord"><i></i><i></i><i></i><b id="fxTxt" data-t="DA RUN">DA RUN</b><u></u></div></div>
-  <button type="button" id="fxGate" hidden><img src="icons/icon-512.png" alt="" width="136" height="136"><span>Tap to start</span><small>Sound plays after you tap</small></button>
+  <button type="button" id="fxGate" hidden><img src="icons/icon-512.png" alt="" width="136" height="136"><span>Tap to start</span><small>Sound follows your ringer. On silent, it stays silent.</small></button>
   <button type="button" id="fxSkip">Skip</button>
 </div>
 
@@ -588,7 +588,33 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
   function fxLoad(src){
     return fxWait[src]||(fxWait[src]=fetch(src).then(function(r){if(!r.ok)throw new Error('missing');return r.blob()}).then(function(b){fxBlob[src]=b;return b}).catch(function(e){delete fxWait[src];throw e}));
   }
-  function fxWarm(){FX.intro.concat(FX.cele).forEach(function(x){fxLoad(x).catch(function(){})})}
+  /* The sound of each clip is a separate file played through the phone's app sound channel. That is the one that
+     follows the ringer switch on an iPhone, so a phone on silent stays silent. The clips themselves carry no sound. */
+  var fxCtx=null,fxRawWait={},fxDecWait={};
+  function fxAC(){
+    if(fxCtx)return fxCtx;
+    var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+    try{fxCtx=new C()}catch(e){fxCtx=null}
+    return fxCtx;
+  }
+  function fxRaw(src){
+    var a=src.replace(/\.mp4$/,'.mp3');
+    return fxRawWait[a]||(fxRawWait[a]=fetch(a).then(function(r){if(!r.ok)throw new Error('missing');return r.arrayBuffer()}).catch(function(e){delete fxRawWait[a];throw e}));
+  }
+  function fxAudio(src){
+    var ac=fxAC();if(!ac)return Promise.reject(new Error('no sound'));
+    return fxDecWait[src]||(fxDecWait[src]=fxRaw(src).then(function(ab){return new Promise(function(ok,no){ac.decodeAudioData(ab.slice(0),ok,no)})}).catch(function(e){delete fxDecWait[src];throw e}));
+  }
+  /* True when the phone lets sound start right now. Without a tap most phones say no. */
+  function fxCanSound(ac){
+    if(ac.state==='running')return Promise.resolve(true);
+    return new Promise(function(r){
+      var t=setTimeout(function(){r(ac.state==='running')},350);
+      try{var p=ac.resume();if(p&&p.then)p.then(function(){clearTimeout(t);r(ac.state==='running')},function(){})}catch(e){}
+    });
+  }
+  function fxWarm(){FX.intro.concat(FX.cele).forEach(function(x){fxLoad(x).catch(function(){});fxRaw(x).catch(function(){})})}
   function fxGet(k){try{return localStorage.getItem('kova.fx.'+k)}catch(e){return null}}
   function fxSet(k,v){try{localStorage.setItem('kova.fx.'+k,v)}catch(e){}}
   function fxNext(){var n=fxGet('n');n=n==null?Math.floor(Math.random()*2):(+n||0)%2;fxSet('n',String((n+1)%2));fxScene=n;return n}
@@ -596,13 +622,16 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
     return new Promise(function(res){
       if(reduce||fxBusy){res(false);return}
       fxBusy=true;
-      var box=$('fx'),v=$('fxV'),w=$('fxWord'),tx=$('fxTxt'),gate=$('fxGate'),fin=false,started=false,url='',hold=null;
-      gate.hidden=true;gate.onclick=null;
+      var box=$('fx'),v=$('fxV'),w=$('fxWord'),tx=$('fxTxt'),gate=$('fxGate'),fin=false,started=false,url='',hold=null,ac=o.sound?fxAC():null,node=null;
+      gate.hidden=true;gate.onclick=null;box.removeAttribute('data-snd');
+      /* Asked for in the same instant as the tap, when there was one, which is what lets the sound start. */
+      if(ac){try{var rp=ac.resume();if(rp&&rp.catch)rp.catch(function(){})}catch(e){}fxAudio(src).catch(function(){})}
       tx.textContent=o.text;tx.setAttribute('data-t',o.text);w.className='dashL'+(o.small?' sm':'');
       box.className='';box.hidden=false;
       function end(ok){
         if(fin)return;fin=true;clearTimeout(giveUp);clearTimeout(hold);
         res(ok);box.classList.add('out');gate.onclick=null;
+        try{if(node){node.stop();node.disconnect()}}catch(e){}
         fxStop=null;
         setTimeout(function(){box.hidden=true;gate.hidden=true;box.className='';v.ontimeupdate=v.onended=v.onerror=v.onplaying=null;try{v.pause()}catch(e){}v.removeAttribute('src');try{v.load()}catch(e){}if(url)URL.revokeObjectURL(url);fxBusy=false},480);
       }
@@ -613,23 +642,37 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
       try{if(document.fonts&&document.fonts.load)document.fonts.load('400 40px "Archivo Black"')}catch(e){}
       function go(b){
         if(fin)return;
-        url=URL.createObjectURL(b);v.src=url;v.muted=!o.sound;v.playsInline=true;
+        url=URL.createObjectURL(b);v.src=url;v.muted=true;v.playsInline=true;
         /* Checked every frame so the logo lands on the swoosh in the clip's sound, not up to a quarter second late. */
         function mark(){var t=v.currentTime;if(t>=o.shadeAt)box.classList.add('shade');if(t>=o.logoAt)box.classList.add('logo')}
         function frame(){if(fin)return;mark();if(!box.classList.contains('logo'))requestAnimationFrame(frame)}
-        v.onplaying=function(){if(started)return;started=true;clearTimeout(giveUp);box.classList.add('on');requestAnimationFrame(frame)};
+        /* The sound joins at the picture's current moment, so the two stay together even if it loads a beat late. */
+        function startAudio(){
+          if(!ac||node||fin)return;
+          var ready=ac.state==='running'?Promise.resolve():ac.resume();
+          Promise.all([fxAudio(src),ready]).then(function(r){
+            if(fin||node||ac.state!=='running')return;
+            var off=Math.max(0,v.currentTime||0);if(off>=r[0].duration-.05)return;
+            node=ac.createBufferSource();node.buffer=r[0];node.connect(ac.destination);node.start(0,off);box.setAttribute('data-snd','1');
+          }).catch(function(){});
+        }
+        v.onplaying=function(){if(started)return;started=true;clearTimeout(giveUp);box.classList.add('on');requestAnimationFrame(frame);startAudio()};
         v.ontimeupdate=mark;
         v.onended=function(){box.classList.add('shade','logo');hold=setTimeout(function(){end(true)},o.hold)};
         v.onerror=function(){end(false)};
-        var pr=v.play();
-        function quiet(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){end(false)})}
-        if(pr&&pr.catch)pr.catch(function(){
+        function startVideo(){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){end(false)})}
+        if(ac&&o.gate)fxCanSound(ac).then(function(can){
           if(fin)return;
-          if(!(o.gate&&o.sound)){quiet();return}
-          /* The phone refused sound without a tap: wait on the start screen, and play with sound from that tap. */
+          if(can){startVideo();return}
+          /* The phone will not start sound without a tap: wait on the start screen and begin from that tap. */
           clearTimeout(giveUp);gate.hidden=false;
-          gate.onclick=function(e){e.stopPropagation();gate.hidden=true;v.muted=false;var q=v.play();if(q&&q.catch)q.catch(quiet)};
-        });
+          gate.onclick=function(e){
+            e.stopPropagation();gate.hidden=true;gate.onclick=null;
+            try{var p=ac.resume();if(p&&p.catch)p.catch(function(){})}catch(x){}
+            giveUp=setTimeout(function(){if(!started)end(false)},4000);
+            startVideo();
+          };
+        });else startVideo();
       }
       if(fxBlob[src])go(fxBlob[src]);else fxLoad(src).then(go).catch(function(){end(false)});
     });
