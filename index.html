@@ -235,6 +235,22 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
 #fxGate img{width:136px;height:136px;border-radius:31px;box-shadow:0 0 0 1px rgba(134,196,90,.35),0 18px 60px rgba(134,196,90,.22);animation:gatePulse 1.7s ease-in-out infinite}
 #fxGate small{font:500 14px/1.3 var(--body);color:#93a391}
 @keyframes gatePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:none!important}
+#lock{position:fixed;inset:0;z-index:950;overflow:auto;background:radial-gradient(560px 420px at 50% 0,rgba(134,196,90,.13),transparent 70%),var(--bg);padding:max(28px,env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+#lock[hidden]{display:none}
+.lk{max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;text-align:center}
+.lk img{width:92px;height:92px;border-radius:21px;margin:8px auto 14px;box-shadow:0 0 0 1px rgba(134,196,90,.35),0 14px 44px rgba(134,196,90,.18)}
+.lk h2{font:700 24px/1.15 var(--display);margin:0 0 8px}
+.lk p{margin:0 0 18px;color:var(--mute);font-size:15px;line-height:1.5}
+.lkId{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.lkId span{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.lkId b{display:block;font:700 26px/1.2 var(--display);letter-spacing:.06em;color:var(--acc);margin-top:2px}
+.lkId button{flex:none;border:1px solid var(--line);background:var(--raise);color:var(--ink);border-radius:10px;padding:10px 14px;font:600 14px var(--body);cursor:pointer}
+.lk label{text-align:left}
+.lk textarea{resize:none;font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+.lk .hint{text-align:left;min-height:20px}
+.lk .hint.bad{color:var(--warn)}
+.lk .go{margin-top:10px;border:0;background:var(--acc);color:var(--onacc);border-radius:12px;padding:15px;font:700 16px var(--body);cursor:pointer}
 #upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:900;background:var(--acc);color:var(--onacc);border:0;border-radius:999px;padding:11px 18px;font:700 14px var(--body);box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer;white-space:nowrap}
 #upd[hidden]{display:none}
 #fxSkip{z-index:3;position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(14,20,16,.55);color:#eef1e4;border:1px solid rgba(238,241,228,.28);border-radius:999px;padding:9px 20px;font:600 15px var(--body,inherit);min-height:0;width:auto}
@@ -379,7 +395,7 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
       <div class="acts"><button type="button" id="fxNow">Play it now</button><button type="button" id="fxTest">Test sound</button></div>
       <div class="hint" id="fxTestOut" aria-live="polite"></div>
     </div>
-    <div class="hint" id="appVer" style="text-align:center;margin:0">Da Run · version 9</div>
+    <div class="hint" id="appVer" style="text-align:center;margin:0">Da Run · version 10</div>
   </section>
 
   <section id="vGuide" hidden>
@@ -415,6 +431,16 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
 </main>
 
 <button class="fab" id="fab">+ Add units</button>
+<div id="lock" hidden><div class="lk">
+  <img src="icons/icon-512.png" alt="" width="92" height="92">
+  <h2 id="lkT">Da Run is locked</h2>
+  <p id="lkMsg">Text your phone code to the person who gave you the app. They will send you an unlock code for this phone.</p>
+  <div class="lkId"><div><span>Your phone code</span><b id="lkId">· · · ·</b></div><button type="button" id="lkCopy">Copy</button></div>
+  <label for="lkCode">Unlock code</label>
+  <textarea id="lkCode" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste the unlock code here"></textarea>
+  <div class="hint" id="lkErr" aria-live="polite"></div>
+  <button type="button" class="go" id="lkGo">Unlock</button>
+</div></div>
 <button type="button" id="upd" hidden>New version ready. Tap to load it.</button>
 <div id="toast" popover="manual"></div>
 <div id="fx" hidden>
@@ -684,9 +710,95 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
   }
   /* On open the intro asks for sound. If the phone says no, the start screen waits for a tap, unless that is switched off in Export. */
   function playIntro(sound,gate){return playFx(FX.intro[fxNext()],{text:'DA RUN',shadeAt:3.7,logoAt:4.2,hold:1900,sound:!!sound,gate:!!gate})}
+  /* ---------- access lock ----------
+     The hosted app can be locked so it only opens with an unlock code made for that one phone.
+     The phone shows a short phone code; the owner turns it into an unlock code in a private key maker.
+     The code is a signature, checked here with the public half of the key, so codes cannot be made up or reused on another phone.
+     The copy inside Claude is the owner's own and is never locked. */
+  var LOCK_ON=false; /* true once the app is on its private host. Until then, add ?lock=1 to the link to try the lock. */
+  var LIC_PUB={"kty":"EC","crv":"P-256","x":"NS4PLtDKGAi0aImK-RzYkmqqNWmBkG1LAGJkB71t9Ss","y":"vvuMedpRvol2v4nvSErDuKJ9UeFa9EJtlQKImUbPYew"};
+  var LIC_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var lic={on:!(window.claude&&window.claude.use)&&(LOCK_ON||/[?&]lock=1(&|$)/.test(location.search)),ok:false,exp:'',id:''};
+  function licGet(k){try{return localStorage.getItem('kova.lic.'+k)}catch(e){return null}}
+  function licSet(k,v){try{localStorage.setItem('kova.lic.'+k,v)}catch(e){}}
+  function licId(){
+    var id=licGet('id');
+    if(!id||!/^[A-Z2-9]{8}$/.test(id)){
+      var r=new Uint8Array(8);crypto.getRandomValues(r);id='';
+      for(var i=0;i<8;i++)id+=LIC_ABC[r[i]%32];
+      licSet('id',id);
+    }
+    return id;
+  }
+  function licToday(){var d=new Date();return ''+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)}
+  function licDate(x){return fmtDate(new Date(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6,8)).getTime())}
+  /* Resolves 'ok', 'expired', 'bad' or 'none'. The whole pasted text is searched, so a full text message works too. */
+  function licVerify(text,id){
+    var m=/(\d{8}|0)\.([A-Za-z0-9_-]{86})(?![A-Za-z0-9_-])/.exec(String(text||''));
+    if(!m)return Promise.resolve({r:'none'});
+    if(!(window.crypto&&crypto.subtle))return Promise.resolve({r:'nocrypto'});
+    var b=atob(m[2].replace(/-/g,'+').replace(/_/g,'/')+'=='),sig=new Uint8Array(b.length);
+    for(var i=0;i<b.length;i++)sig[i]=b.charCodeAt(i);
+    var msg=new TextEncoder().encode('DARUN1|'+id+'|'+m[1]);
+    return crypto.subtle.importKey('jwk',LIC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify'])
+      .then(function(k){return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,sig,msg)})
+      .then(function(good){
+        if(!good)return {r:'bad'};
+        if(m[1]!=='0'&&licToday()>m[1])return {r:'expired',exp:m[1]};
+        return {r:'ok',exp:m[1]==='0'?'':m[1],code:m[1]+'.'+m[2]};
+      }).catch(function(){return {r:'bad'}});
+  }
+  function licLine(){
+    var e=$('appVer');if(!e||!lic.on)return;
+    e.textContent='Da Run · version 10 · phone code '+lic.id.slice(0,4)+'-'+lic.id.slice(4)+(lic.ok?(lic.exp?' · unlocked until '+licDate(lic.exp):' · unlocked'):'');
+  }
+  function licBoot(){
+    lic.id=licId();
+    var shown=lic.id.slice(0,4)+'-'+lic.id.slice(4);
+    return licVerify(licGet('code'),lic.id).then(function(v){
+      if(v.r==='ok'){
+        lic.ok=true;lic.exp=v.exp;licLine();
+        if(v.exp){var d=Math.round((new Date(+v.exp.slice(0,4),+v.exp.slice(4,6)-1,+v.exp.slice(6,8))-new Date(new Date().toDateString()))/864e5);
+          if(d<=7)setTimeout(function(){toast(d<=0?'Access ends today. Your phone code is at the bottom of Export.':'Access ends in '+d+(d===1?' day':' days')+'. Your phone code is at the bottom of Export.')},1500)}
+        return true;
+      }
+      /* locked: keep the app out of sight until a good code is pasted */
+      document.documentElement.classList.add('locked');
+      $('lkId').textContent=shown;
+      if(v.r==='expired'){$('lkT').textContent='Your access has ended';$('lkMsg').textContent='It ended on '+licDate(v.exp)+'. Text your phone code to the person who gave you the app to get a new unlock code.'}
+      if(v.r==='nocrypto'){$('lkMsg').textContent='This browser cannot check unlock codes. Open the app from its https link in Safari or Chrome.'}
+      $('lock').hidden=false;
+      $('lkCopy').onclick=function(){
+        var b=this;function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1600)}
+        try{navigator.clipboard.writeText(shown).then(done,function(){$('lkErr').textContent='Press and hold the code to copy it.'})}catch(e){$('lkErr').textContent='Press and hold the code to copy it.'}
+      };
+      return new Promise(function(res){
+        var busy=false;
+        $('lkGo').onclick=function(){
+          if(busy)return;busy=true;
+          var err=$('lkErr');err.className='hint';err.textContent='Checking…';
+          /* asked for inside this tap so the intro that follows can play with sound */
+          try{var ac=fxAC();if(ac){var p=ac.resume();if(p&&p.catch)p.catch(function(){})}}catch(e){}
+          licVerify($('lkCode').value,lic.id).then(function(v){
+            busy=false;
+            if(v.r==='ok'){
+              licSet('code',v.code);lic.ok=true;lic.exp=v.exp;licLine();
+              $('lock').hidden=true;document.documentElement.classList.remove('locked');
+              res(true);return;
+            }
+            err.className='hint bad';
+            err.textContent=v.r==='none'?'Paste the whole unlock code you were sent.':v.r==='expired'?'That code ended on '+licDate(v.exp)+'. Ask for a new one.':v.r==='nocrypto'?'This browser cannot check unlock codes.':'That code is not for this phone. Make sure you sent the phone code shown above, then paste the whole unlock code.';
+          });
+        };
+      });
+    });
+  }
+  var licReady=lic.on?licBoot():Promise.resolve(true);
   /* When the intro lifts, the numbers on the first screen count up from zero. */
   function countUp(){try{['cRem','cUnits','cAvg','cProd','cExp','cSpent'].forEach(function(i){var e=$(i);if(e&&e._v)e._v=0});renderSummary()}catch(e){}}
-  if(fxGet('off')!=='1')playIntro(true,fxGet('tap')!=='0').then(function(ok){if(ok)countUp();setTimeout(fxWarm,800)});else setTimeout(fxWarm,2500);
+  licReady.then(function(){
+    if(fxGet('off')!=='1')playIntro(true,fxGet('tap')!=='0').then(function(ok){if(ok)countUp();setTimeout(fxWarm,800)});else setTimeout(fxWarm,2500);
+  });
   function setNum(id,val,fmt){
     var e=$(id),from=e._v;e._v=val;
     if(reduce||from==null||from===val||!isFinite(from)||!isFinite(val)){e.textContent=fmt.format(val);return}

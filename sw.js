@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump V when the app files change, and the version line at the bottom of the Export tab in index.html with it.
-const V = 'darun-v9';
+const V = 'darun-v10';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'fonts/bricolage.woff2', 'fonts/figtree.woff2', 'fonts/archivo.woff2',
   'media/intro-a.mp4', 'media/intro-b.mp4', 'media/celebrate-a.mp4', 'media/celebrate-b.mp4',
   'media/intro-a.mp3', 'media/intro-b.mp3', 'media/celebrate-a.mp3', 'media/celebrate-b.mp3'];
