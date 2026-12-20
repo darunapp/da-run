@@ -1,11 +1,14 @@
-// Offline cache for the app shell. Bump V when the app files change.
-const V = 'darun-v8';
+// Offline cache for the app shell. Bump V when the app files change, and the version line at the bottom of the Export tab in index.html with it.
+const V = 'darun-v9';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'fonts/bricolage.woff2', 'fonts/figtree.woff2', 'fonts/archivo.woff2',
   'media/intro-a.mp4', 'media/intro-b.mp4', 'media/celebrate-a.mp4', 'media/celebrate-b.mp4',
   'media/intro-a.mp3', 'media/intro-b.mp3', 'media/celebrate-a.mp3', 'media/celebrate-b.mp3'];
 
+// Every file is fetched fresh from the server, never from the browser's own short-term copy, so a new version is never built from old files.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V)
+    .then(c => Promise.all(SHELL.map(u => fetch(u, { cache: 'reload' }).then(res => { if (!res.ok) throw new Error('missing ' + u); return c.put(u, res); }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -19,7 +22,7 @@ self.addEventListener('fetch', e => {
   if (r.headers.has('range')) return; // partial requests go straight to the network
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(r, { ignoreSearch: true });
-    const net = fetch(r).then(res => { if (res && res.ok) c.put(r, res.clone()); return res; }).catch(() => null);
+    const net = fetch(r.url, { cache: 'no-cache' }).then(res => { if (res && res.ok) c.put(r, res.clone()); return res; }).catch(() => null);
     if (hit) { e.waitUntil(net); return hit; }
     const res = await net;
     return res || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });

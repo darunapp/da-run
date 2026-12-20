@@ -235,6 +235,8 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
 #fxGate img{width:136px;height:136px;border-radius:31px;box-shadow:0 0 0 1px rgba(134,196,90,.35),0 18px 60px rgba(134,196,90,.22);animation:gatePulse 1.7s ease-in-out infinite}
 #fxGate small{font:500 14px/1.3 var(--body);color:#93a391}
 @keyframes gatePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+#upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:900;background:var(--acc);color:var(--onacc);border:0;border-radius:999px;padding:11px 18px;font:700 14px var(--body);box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer;white-space:nowrap}
+#upd[hidden]{display:none}
 #fxSkip{z-index:3;position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(14,20,16,.55);color:#eef1e4;border:1px solid rgba(238,241,228,.28);border-radius:999px;padding:9px 20px;font:600 15px var(--body,inherit);min-height:0;width:auto}
 .banner{background:var(--warnsoft);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;display:none}
 
@@ -374,8 +376,10 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
       <label class="chk"><input type="checkbox" id="fxOn" checked> Play the intro when the app opens</label>
       <label class="chk"><input type="checkbox" id="fxTap" checked> Wait for a tap so the intro plays with sound</label>
       <div class="hint">Phones only let sound start after a tap, so the app opens on a Tap to start screen. The sound follows the ringer: on silent, it stays silent. Untick this and the intro plays right away, without sound on most phones. Two intros take turns.</div>
-      <div class="acts"><button type="button" id="fxNow">Play it now</button></div>
+      <div class="acts"><button type="button" id="fxNow">Play it now</button><button type="button" id="fxTest">Test sound</button></div>
+      <div class="hint" id="fxTestOut" aria-live="polite"></div>
     </div>
+    <div class="hint" id="appVer" style="text-align:center;margin:0">Da Run · version 9</div>
   </section>
 
   <section id="vGuide" hidden>
@@ -411,6 +415,7 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
 </main>
 
 <button class="fab" id="fab">+ Add units</button>
+<button type="button" id="upd" hidden>New version ready. Tap to load it.</button>
 <div id="toast" popover="manual"></div>
 <div id="fx" hidden>
   <video id="fxV" playsinline preload="auto"></video>
@@ -1830,6 +1835,18 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
   $('dnOk').addEventListener('click',function(){$('dDone').close()});
   $('fxOn').checked=fxGet('off')!=='1';
   $('fxOn').addEventListener('change',function(){fxSet('off',this.checked?'0':'1')});
+  /* Plays just the swoosh and says what the phone did with it, to tell a phone setting apart from an app problem. */
+  $('fxTest').addEventListener('click',function(){
+    var out=$('fxTestOut'),ac=fxAC();
+    if(!ac){out.textContent='This phone’s browser cannot play app sounds.';return}
+    out.textContent='Checking…';
+    var p=null;try{p=ac.resume()}catch(e){}
+    Promise.resolve(p).catch(function(){}).then(function(){return fxAudio(FX.intro[0])}).then(function(buf){
+      if(ac.state!=='running'){out.textContent='The phone is holding the sound back ('+ac.state+'). Close the app all the way, open it again and tap Test sound.';return}
+      var n=ac.createBufferSource();n.buffer=buf;n.connect(ac.destination);n.start(0,Math.min(4.1,Math.max(0,buf.duration-1)));
+      out.textContent='Playing the swoosh now. The app side is working. If you hear nothing, the phone is on silent or the sound is going somewhere else: turn the ringer on, press volume up while this screen is open, and check for connected headphones or a speaker.';
+    }).catch(function(){out.textContent='The sound file could not load. Open the app once with a signal, then try again.'});
+  });
   $('fxTap').checked=fxGet('tap')!=='0';
   $('fxTap').addEventListener('change',function(){fxSet('tap',this.checked?'1':'0')});
   $('fxNow').addEventListener('click',function(){playIntro(true).then(function(ok){if(!ok)toast(reduce?'Reduce motion is on, so the intro is off':'The intro could not load')})});
@@ -2287,7 +2304,13 @@ dialog[open] .dnBig{animation:pop .6s .1s both}
       $('xCsv').hidden=false;$('bkLoad').hidden=false;$('bkMergeWrap').hidden=false;
       if(navigator.share)$('xShare').hidden=false;
       try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-      if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+      if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+        /* When a newer copy of the app has finished downloading, offer it instead of making people close and reopen. */
+        var hadSW=!!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW)$('upd').hidden=false});
+        $('upd').addEventListener('click',function(){location.reload()});
+        navigator.serviceWorker.register('sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
+      }
     }
     bkHint();
     function done(k){loaded[k]=true;clearTimeout(timer);setSync(isLocal?'Saved on this phone':'Synced');renderAll()}
