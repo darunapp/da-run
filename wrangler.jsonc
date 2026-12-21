@@ -1,0 +1,6 @@
+{
+  // Tells Cloudflare this is a plain website: serve the files in this folder as they are.
+  "name": "da-run",
+  "compatibility_date": "2025-10-01",
+  "assets": { "directory": "./" }
+}
