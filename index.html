@@ -169,6 +169,12 @@ section .acts{margin-top:0}
 .arrow{color:var(--acc);font-weight:700}
 .sechead{display:flex;flex-direction:row!important;justify-content:space-between;align-items:flex-end;gap:10px}
 .sechead .sec{margin:12px 2px 0}
+#frCard .v{color:var(--warn)}
+.fract{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px;background:var(--raise)}
+.fract .send{flex-basis:100%;border-color:transparent;background:none;padding:6px 8px 0}
+.fract button{flex:1;border:1px solid var(--acc);background:var(--accsoft);color:var(--acc);border-radius:10px;padding:10px 8px;font:600 15px var(--body);cursor:pointer}
+.fract button:active{transform:scale(.97)}
+.fract .full{border-color:var(--line);background:var(--card);color:var(--ink)}
 select:disabled{opacity:.7}
 .todo{color:var(--acc)}
 .ro{padding:11px 12px;border-radius:11px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
@@ -403,7 +409,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
       <div class="acts"><button type="button" id="fxNow">Play it now</button><button type="button" id="fxTest">Test sound</button></div>
       <div class="hint" id="fxTestOut" aria-live="polite"></div>
     </div>
-    <div class="hint" id="appVer" style="text-align:center;margin:0">Da Run · version 12</div>
+    <div class="hint" id="appVer" style="text-align:center;margin:0">Da Run · version 13</div>
   </section>
 
   <section id="vGuide" hidden>
@@ -415,7 +421,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
     <details class="gd"><summary><i>5</i>Set up brokers</summary><div class="gb"><ol><li>One broker for the whole run: tap <b>Brokers</b>, then <b>+ Add broker</b>. That broker is locked for every vendor.</li><li>A broker on certain vendors only: open the vendor and tap <b>Add broker</b>, or pick the broker when you add units.</li><li>The commission adds up per unit by itself and comes out of the run money.</li><li>Tap a broker to type what you have paid so far, or tap <b>Paid in full</b>.</li></ol><div class="tip">Still to pay brokers shows what you still owe them.</div><button type="button" class="go" data-go="ven:br">Open brokers</button></div></details>
     <details class="gd"><summary><i>6</i>Track TP</summary><div class="gb"><ol><li>On the Run tab, tap <b>TP</b>, then <b>+ Add TP</b>, and set the price per unit.</li><li>When you add units, pick which TP is carrying them.</li><li>The estimate keeps a running count. It is never taken out of the run money.</li><li>You can have more than one TP company on the same run.</li></ol><div class="tip">Send each TP its manifest from the Export tab. Tick the units that are going, or send just a count of units, bags and boxes. It never shows prices.</div><button type="button" class="go" data-go="ven:tp">Open TP</button></div></details>
     <details class="gd"><summary><i>7</i>Convert for sale</summary><div class="gb"><ol><li>The Convert tab lists the units from the run you are on.</li><li>Tap a unit, type the sale name and the retail price per unit.</li><li>Not changing the name? Tap <b>Keep the same name</b>.</li><li><b>Save draft</b> keeps it for later. <b>Lock in</b> puts it on the Sales tab under the sale name.</li></ol><div class="tip">Lists you send out can show both names, so your team knows what the unit used to be called.</div><button type="button" class="go" data-go="conv">Go to Convert</button></div></details>
-    <details class="gd"><summary><i>8</i>Record sales</summary><div class="gb"><ol><li>Tap <b>+ Record sale</b> and pick the unit.</li><li>Choose how much was sold: a whole unit, or ⅛, ¼, ½ or ¾.</li><li>Type the price. Tap a sale later if the price changed.</li><li>The Sales tab always shows what is left of each unit, fractions included.</li></ol><button type="button" class="go" data-go="sales">Go to Sales</button></div></details>
+    <details class="gd"><summary><i>8</i>Record sales</summary><div class="gb"><ol><li>Tap <b>+ Record sale</b> and pick the unit.</li><li>Choose how much was sold: a whole unit, or ⅛, ¼, ½ or ¾.</li><li>Type the price. Tap a sale later if the price changed.</li><li>The Sales tab always shows what is left of each unit, fractions included.</li><li>Fronting units to a client? Tick <b>Fronted</b> and type their name. The units leave your sales inventory right away and go on that client’s tab under <b>Fronted</b>.</li><li>When they pay, tap <b>Add payment</b> and type the amount, or tap <b>Paid in full</b>. <b>Out on front</b> at the top is the running total still owed. The money counts as revenue only as it is paid.</li><li>Tap <b>Text them their tab</b> to send a client what they got, what they paid and the balance they still owe.</li></ol><button type="button" class="go" data-go="sales">Go to Sales</button></div></details>
     <details class="gd"><summary><i>9</i>Send lists</summary><div class="gb"><ol><li>Open the Export tab and choose what to send.</li><li><b>What I have left</b> is the list for buyers: sale names and retail prices.</li><li><b>Packing list</b> is for whoever seals and packages. <b>Manifest</b> is for TP. Neither one shows prices.</li><li>Tap <b>Copy text</b> or <b>Share</b>, or download a CSV file for a spreadsheet.</li></ol><button type="button" class="go" data-go="exp">Go to Export</button></div></details>
     <details class="gd"><summary><i>10</i>End the run</summary><div class="gb"><ol><li>When the trip is done, open the Run tab and tap <b>End this run</b> two times.</li><li>You get the celebration and then the recap with every number for the run.</li><li>Nothing is deleted. Everything you locked for sale stays on the Sales tab.</li><li>Tap <b>+ New run</b> when you are ready for the next one.</li></ol><button type="button" class="go" data-go="ven">Go to the Run tab</button></div></details>
     <details class="gd"><summary><i>11</i>Back up and share with your team</summary><div class="gb"><ol><li>Open the Export tab and tap <b>Save a backup file</b>. Keep the file somewhere safe.</li><li>To update a teammate, send them your backup file.</li><li>In the app on their phone they tap <b>Update from a teammate’s file</b>. It adds what is new and keeps what they already had.</li><li><b>Restore from a backup</b> replaces everything on the phone with the file.</li><li><b>Team sync</b>, where every phone on a team updates by itself, is coming soon. It shows on the Export tab, switched off for now.</li></ol><button type="button" class="go" data-go="exp">Go to Backup</button></div></details>
@@ -423,6 +429,10 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
   </section>
 
   <section id="vSales" hidden>
+    <div class="card hero" id="frCard" hidden>
+      <div class="l">Out on front</div><div class="v" id="frOwed">–</div>
+      <div class="hrow"><span id="frUnits"></span><span id="frPaid"></span></div>
+    </div>
     <div class="cards">
       <div class="card"><div class="l">Units sold</div><div class="v" id="sUnits">–</div></div>
       <div class="card"><div class="l">Sales revenue</div><div class="v" id="sRev">–</div></div>
@@ -431,6 +441,8 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
       <div class="card"><div class="l">Avg sold per unit</div><div class="v" id="sAvg">–</div></div>
       <div class="card"><div class="l">Avg profit per unit</div><div class="v" id="sAvgP">–</div></div>
     </div>
+    <h3 class="sec" id="frHead" hidden>Fronted</h3>
+    <div class="list" id="frList" hidden></div>
     <div class="sechead"><h3 class="sec">Sales inventory</h3><button type="button" class="back" id="stockSend">Send this list ›</button></div>
     <div class="list" id="stockList"></div>
     <h3 class="sec">Sales log</h3>
@@ -488,10 +500,23 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
     <div><label for="sPrice">Price per full unit</label><input id="sPrice" type="number" step="any" min="0" inputmode="decimal"></div>
     <div><label for="sTotal">Total for this sale</label><input id="sTotal" type="number" step="any" min="0" inputmode="decimal"></div>
   </div>
+  <label class="chk"><input type="checkbox" id="sFront"> Fronted: the client pays later</label>
+  <div id="sFrontWrap" style="display:none">
+    <label for="sClient">Client</label><input id="sClient" autocomplete="off" list="sClients" placeholder="Who has the units"><datalist id="sClients"></datalist>
+    <label class="chk" id="sPaidRow"><input type="checkbox" id="sPaid"> Paid in full</label>
+  </div>
   <div class="hint" id="sHint"></div>
   <div class="acts"><button type="button" class="del" id="sDel">Delete</button><button type="button" id="sCancel">Cancel</button><button type="submit" class="pri">Save sale</button></div>
 </form></dialog>
 
+<dialog id="dPay"><form method="dialog" id="fPay">
+  <h2 id="dPayT">Add payment</h2>
+  <div class="hint" id="pOwes"></div>
+  <label for="pAmt">How much they paid</label><input id="pAmt" type="number" step="0.01" min="0" inputmode="decimal" required>
+  <div class="acts"><button type="button" id="pFull">Full tab</button></div>
+  <div class="hint" id="pHint"></div>
+  <div class="acts"><button type="button" id="pCancel">Cancel</button><button type="submit" class="pri">Save payment</button></div>
+</form></dialog>
 <dialog id="dConv"><form method="dialog" id="fConv">
   <h2 id="dConvT">Convert for sale</h2>
   <label for="kName">Original name</label><div class="ro" id="kOrig"></div>
@@ -758,7 +783,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
   }
   function licLine(){
     var e=$('appVer');if(!e||!lic.on)return;
-    e.textContent='Da Run · version 12 · phone code '+lic.id.slice(0,4)+'-'+lic.id.slice(4)+(lic.ok?(lic.exp?' · unlocked until '+licDate(lic.exp):' · unlocked'):'');
+    e.textContent='Da Run · version 13 · phone code '+lic.id.slice(0,4)+'-'+lic.id.slice(4)+(lic.ok?(lic.exp?' · unlocked until '+licDate(lic.exp):' · unlocked'):'');
   }
   function licBoot(){
     lic.id=licId();
@@ -815,6 +840,59 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
     function step(t){var k=Math.min(1,(t-t0)/480);k=1-Math.pow(1-k,3);var x=from+(val-from)*k;e.textContent=fmt.format(whole?Math.round(x):x);if(k<1)e._raf=requestAnimationFrame(step)}
     e._raf=requestAnimationFrame(step);
     e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');
+  }
+  /* A fronted sale has left the inventory but is money only as it gets paid. Payments go on the client's tab, oldest units first. */
+  function saleTotal(s){return r2((+s.qty||0)*(+s.priceSold||0))}
+  function paidAmt(s){var t=saleTotal(s);return !s.front||s.paidAt?t:Math.max(0,Math.min(t,+s.paid||0))}
+  function oweAmt(s){return r2(saleTotal(s)-paidAmt(s))}
+  function owedSale(s){return !!s.front&&oweAmt(s)>0.004}
+  function paidFrac(s){var t=saleTotal(s);return t>0?paidAmt(s)/t:1}
+  function saleDoc(s){
+    var u={itemId:s.itemId||'',name:s.name,qty:s.qty,cost:s.cost,priceSold:s.priceSold,at:s.at||Date.now()};if(s.orig)u.orig=s.orig;
+    if(s.front){u.front=true;u.client=s.client||'';if(s.paid>0)u.paid=s.paid;if(s.pays&&s.pays.length)u.pays=s.pays.map(function(x){return {at:x.at,amt:x.amt}});if(s.paidAt)u.paidAt=s.paidAt}
+    return u;
+  }
+  /* One spelling per client: the one used the first time, whatever capitals or spaces come later. */
+  function clientName(k){k=(k||'').trim().toLowerCase();var f=sales.filter(function(s){return s.front&&(s.client||'').trim().toLowerCase()===k}).sort(function(a,b){return (a.at||0)-(b.at||0)})[0];return f?(f.client||'').trim():''}
+  function tabOf(client){var k=(client||'').trim().toLowerCase();return sales.filter(function(s){return owedSale(s)&&(s.client||'').trim().toLowerCase()===k}).sort(function(a,b){return (a.at||0)-(b.at||0)})}
+  function tabOwed(list){var t=0;list.forEach(function(s){t+=oweAmt(s)});return r2(t)}
+  /* The text to send a client: what was fronted and what was paid since their balance was last zero, and what is still owed. */
+  function tabText(client){
+    var k=(client||'').trim().toLowerCase(),ev=[],pay={};
+    sales.forEach(function(s){
+      if(!s.front||(s.client||'').trim().toLowerCase()!==k)return;
+      ev.push({t:s.at||0,o:0,s:s});
+      var got=0;(s.pays||[]).forEach(function(x){var a=+x.amt||0;if(a>0){pay[x.at]=(pay[x.at]||0)+a;got+=a}});
+      var rest=r2(paidAmt(s)-got);if(rest>0.004){var pt=s.paidAt||s.at||0;pay[pt]=(pay[pt]||0)+rest}
+    });
+    Object.keys(pay).forEach(function(t){ev.push({t:+t,o:1,amt:r2(pay[t])})});
+    ev.sort(function(a,b){return a.t-b.t||a.o-b.o});
+    var bal=0,cut=0;ev.forEach(function(e,i){bal=r2(bal+(e.o?-e.amt:saleTotal(e.s)));if(e.o&&bal<=0.004&&i<ev.length-1){cut=i+1;bal=0}});
+    var cur=ev.slice(cut),fr=cur.filter(function(e){return !e.o}),pd=cur.filter(function(e){return e.o}),tf=0,tp=0;
+    var L=['Tab for '+client+' as of '+fmtDate(Date.now()),'','Fronted'];
+    fr.forEach(function(e){var s=e.s;tf+=saleTotal(s);L.push('• '+fmtDate(s.at)+' · '+s.name+': '+qf(s.qty)+' × '+money.format(s.priceSold)+' = '+money.format(saleTotal(s)))});
+    L.push('Total fronted: '+money.format(tf));
+    if(pd.length){L.push('','Paid');pd.forEach(function(e){tp+=e.amt;L.push('• '+fmtDate(e.t)+': '+money.format(e.amt))});L.push('Total paid: '+money.format(tp))}
+    L.push('','Balance owed: '+money.format(r2(tf-tp)));
+    return L.join('\n');
+  }
+  async function sendTab(client){
+    var t=tabText(client);
+    if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+    try{await navigator.clipboard.writeText(t);toast('Tab copied. Paste it into a text to '+client+'.')}catch(e){toast('Could not copy the tab')}
+  }
+  /* One payment is spread over the client's open units, oldest first. */
+  function payTab(list,amt){
+    var t=Date.now(),left=r2(amt),who=list[0]&&list[0].client||'',docs=[];
+    list.forEach(function(s){
+      if(left<=0.004)return;
+      var owe=oweAmt(s),part=Math.min(owe,left);left=r2(left-part);
+      var u=saleDoc(s);u.paid=r2(paidAmt(s)+part);u.pays=(u.pays||[]).concat([{at:t,amt:r2(part)}]);
+      if(r2(saleTotal(s)-u.paid)<=0.004)u.paidAt=t;
+      docs.push({id:s.id,u:u});
+    });
+    var rest=r2(tabOwed(list)-amt);
+    return safe(function(){return Promise.all(docs.map(function(d){return db.doc('sales/'+d.id).set(d.u)}))},money.format(amt)+' from '+(who||'no name')+(rest>0.004?' · still owes '+money.format(rest):' · tab paid in full'));
   }
   function soldMap(){var m={};sales.forEach(function(s){m[s.itemId]=(m[s.itemId]||0)+(+s.qty||0)});return m}
   function onHand(it,sm){return (+it.qty||0)-((sm||soldMap())[it.id]||0)}
@@ -987,7 +1065,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
     /* The Sales tab counts everything, whichever run is picked. */
     var all={kind:'all'},acomm=commTotal(all),aexp=expTotal(all)+acomm,arem=budgetOf(all)-stats(items).spent-aexp;
     var su=0,rev=0,cost=0;
-    sales.forEach(function(s){su+=+s.qty||0;rev+=(+s.qty||0)*(+s.priceSold||0);cost+=(+s.qty||0)*(+s.cost||0)});
+    sales.forEach(function(s){var f=paidFrac(s);su+=(+s.qty||0)*f;rev+=paidAmt(s);cost+=(+s.qty||0)*(+s.cost||0)*f});
     setNum('sUnits',su,qfmt);
     setNum('sRev',rev,money);
     setNum('sProfit',rev-cost,money);
@@ -1059,6 +1137,34 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
 
   function renderSales(){
     var sb=$('stockList'),sm=soldMap();sb.textContent='';
+    var fr=sales.filter(owedSale),fm={},fb=$('frList'),ftot=0,fun=0,fpd=0,cl={},cks=[];fb.textContent='';
+    fr.forEach(function(s){fm[s.itemId]=(fm[s.itemId]||0)+s.qty;ftot+=oweAmt(s);fpd+=paidAmt(s);fun+=s.qty;var k=(s.client||'').trim().toLowerCase();if(!cl[k]){cl[k]=[];cks.push(k)}cl[k].push(s)});
+    $('frCard').hidden=$('frHead').hidden=$('frList').hidden=!fr.length;
+    setNum('frOwed',r2(ftot),money);
+    $('frUnits').textContent=qf(fun)+(fun===1?' unit':' units')+' with '+cks.length+(cks.length===1?' client':' clients');
+    $('frPaid').textContent=fpd>0.004?money.format(fpd)+' paid toward it so far':'';
+    cks.sort(function(a,b){return a.localeCompare(b,undefined,{sensitivity:'base'})}).forEach(function(k){
+      var list=cl[k].sort(function(a,b){return (a.at||0)-(b.at||0)}),owe=tabOwed(list),nm=clientName(k)||'No name';
+      var h=el('div','grp');h.appendChild(el('div','',nm));h.appendChild(el('span','',money.format(owe)+' owed'));fb.appendChild(h);
+      var act=el('div','fract'),pb=el('button','','Add payment'),ab=el('button','full','Paid in full');pb.type=ab.type='button';
+      pb.addEventListener('click',function(){openPay(nm)});
+      ab.addEventListener('click',function(){
+        if(ab.getAttribute('data-arm')!=='1'){ab.setAttribute('data-arm','1');ab.textContent='Tap again · '+money.format(owe);setTimeout(function(){ab.removeAttribute('data-arm');ab.textContent='Paid in full'},3000);return}
+        payTab(list,owe);
+      });
+      var tb=el('button','send','Text '+nm+' their tab ›');tb.type='button';tb.addEventListener('click',function(){sendTab(nm)});
+      act.appendChild(pb);act.appendChild(ab);act.appendChild(tb);fb.appendChild(act);
+      list.forEach(function(s){
+        var row=el('div','row'),left=el('div'),right=el('div','r'),pd=paidAmt(s);
+        left.appendChild(el('div','n',s.name));
+        left.appendChild(el('div','s',qf(s.qty)+' × '+money.format(s.priceSold)+(s.at?' · fronted '+fmtDate(s.at):'')));
+        right.appendChild(document.createTextNode(money.format(oweAmt(s))));
+        right.appendChild(el('span','s',pd>0.004?money.format(pd)+' paid of '+money.format(saleTotal(s)):'not paid yet'));
+        row.appendChild(left);row.appendChild(right);
+        row.addEventListener('click',function(){openSale(null,s)});
+        fb.appendChild(row);
+      });
+    });
     var st=items.filter(function(it){return it.locked&&it.saleName}).sort(function(a,b){return a.saleName.localeCompare(b.saleName,undefined,{sensitivity:'base'})});
     if(!st.length)sb.appendChild(el('div','empty',loaded.items?'Nothing locked for sale yet. Open Convert, give an item its new name and retail price, then lock it.':'Loading…'));
     st.forEach(function(it){
@@ -1066,6 +1172,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
       row.style.setProperty('--share',(it.qty>0?Math.max(0,Math.min(100,oh/it.qty*100)):0)+'%');
       left.appendChild(el('div','n',it.saleName));
       left.appendChild(el('div','s','was '+it.name+' · '+money.format(it.retail)+' per unit'));
+      if(fm[it.id]>0)left.appendChild(el('div','s due',qf(fm[it.id])+' out on front, not paid in full'));
       var right=el('div','r');
       right.appendChild(el('span',oh<=0?'out':'',oh<=0?'Sold out':qf(oh)+' left'));
       right.appendChild(el('span','s','of '+qf(it.qty)));
@@ -1075,12 +1182,13 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
     });
     var box=$('salesList');box.textContent='';
     if(!sales.length){box.appendChild(el('div','empty',loaded.sales?'No sales yet. Tap an item above, or + Record sale.':'Loading…'));return}
-    sales.slice().sort(function(a,b){return (b.at||0)-(a.at||0)}).forEach(function(s){
+    if(fr.length===sales.length){box.appendChild(el('div','empty','No paid sales yet. Fronted units move here once the tab is paid.'));return}
+    sales.filter(function(s){return !owedSale(s)}).sort(function(a,b){return (b.at||0)-(a.at||0)}).forEach(function(s){
       var row=el('div','row');
       var left=el('div');
       left.appendChild(el('div','n',s.name));
       var d=s.at?new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
-      left.appendChild(el('div','s',qf(s.qty)+' × '+money.format(s.priceSold)+(d?' · '+d:'')+(s.orig?' · was '+s.orig:'')));
+      left.appendChild(el('div','s',qf(s.qty)+' × '+money.format(s.priceSold)+(d?' · '+d:'')+(s.orig?' · was '+s.orig:'')+(s.front?' · fronted to '+(s.client||'no name')+(s.paidAt?', paid '+fmtDate(s.paidAt):''):'')));
       var right=el('div','r');
       right.appendChild(document.createTextNode(money.format(s.qty*s.priceSold)));
       var profit=s.qty*(s.priceSold-s.cost);
@@ -1583,9 +1691,40 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
       $('sQty').value='';$('sTotal').value='';sMode='unit';
       var c=curItem();$('sPrice').value=c&&c.locked&&c.saleName?c.retail:'';
     }
+    var dl=$('sClients'),seen={};dl.textContent='';
+    sales.forEach(function(x){var c=(x.client||'').trim(),k=c.toLowerCase();if(c&&!seen[k]){seen[k]=1;var o=document.createElement('option');o.value=c;dl.appendChild(o)}});
+    $('sFront').checked=!!(sale&&sale.front);$('sClient').value=sale&&sale.front?sale.client||'':'';
+    $('sPaid').checked=!!(sale&&sale.front&&!owedSale(sale));$('sPaidRow').style.display=sale&&sale.front?'':'none';
+    syncFront();
     syncSale();
     $('dSale').showModal();
   }
+  function syncFront(){$('sFrontWrap').style.display=$('sFront').checked?'block':'none';document.querySelector('#fSale button[type=submit]').textContent=$('sFront').checked&&!editSale?'Save as fronted':'Save sale'}
+  $('sFront').addEventListener('change',function(){syncFront();if(this.checked&&!$('sClient').value)$('sClient').focus()});
+  /* ---------- payment on a client's tab ---------- */
+  var payWho='';
+  function openPay(client){
+    payWho=client;var list=tabOf(client),owe=tabOwed(list);if(!list.length)return;
+    $('dPayT').textContent='Payment from '+client;
+    $('pOwes').textContent=client+' owes '+money.format(owe)+' for '+list.length+(list.length===1?' fronted sale.':' fronted sales.');
+    $('pAmt').value='';$('pFull').textContent='Full tab · '+money.format(owe);syncPay();
+    $('dPay').showModal();
+  }
+  function syncPay(){
+    var owe=tabOwed(tabOf(payWho)),a=+$('pAmt').value||0,h=$('pHint');h.className='hint';
+    if(a>owe+0.004){h.className='hint bad';h.textContent='That is more than the tab. '+payWho+' owes '+money.format(owe)+'.';return}
+    h.textContent=a>0?(r2(owe-a)>0.004?'Still owes '+money.format(r2(owe-a))+' after this. It comes off the oldest units first.':'That pays the tab in full.'):'';
+  }
+  $('pAmt').addEventListener('input',syncPay);
+  $('pFull').addEventListener('click',function(){$('pAmt').value=tabOwed(tabOf(payWho));syncPay()});
+  $('pCancel').addEventListener('click',function(){$('dPay').close()});
+  $('fPay').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var list=tabOf(payWho),owe=tabOwed(list),a=r2(+$('pAmt').value||0);
+    if(!(a>0)){toast('Enter how much they paid');return}
+    if(a>owe+0.004){toast('That is more than the tab');return}
+    if(await payTab(list,Math.min(a,owe)))$('dPay').close();
+  });
   function curItem(){return items.find(function(i){return i.id===$('sItem').value})}
   function unitPrice(){
     var q=+$('sQty').value||0;
@@ -1602,7 +1741,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
     var cost=editSale?editSale.cost:it.price;
     var oh=it?onHand(it)+(editSale?editSale.qty:0):null;
     if(oh!=null&&q>oh+1e-9){h.className='hint bad';h.textContent='Only '+qf(oh)+' left. You can still save this.';return}
-    h.textContent='Cost per unit '+money.format(cost)+(q&&isFinite(p)?' · Profit '+money.format(q*(p-cost)):'')+(q&&oh!=null?' · '+qf(oh-q)+' left after this':'');
+    h.textContent='Cost per unit '+money.format(cost)+(q&&isFinite(p)?' · Profit '+money.format(q*(p-cost)):'')+(q&&oh!=null?' · '+qf(oh-q)+' left after this':'')+(editSale&&editSale.front&&owedSale(editSale)&&paidAmt(editSale)>0.004?' · '+money.format(paidAmt(editSale))+' paid so far':'');
   }
   $('sChips').addEventListener('click',function(e){
     var b=e.target.closest('[data-q]');if(!b)return;
@@ -1625,16 +1764,25 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
     var q=+$('sQty').value,p=unitPrice();
     if(!(q>0)){toast('Enter how much was sold');return}
     if(!isFinite(p)||p<0){toast('Enter the price, per unit or the total');return}
+    var fr=$('sFront').checked,cn=$('sClient').value.trim();if(fr&&cn)cn=clientName(cn)||cn;
+    if(fr&&!cn){toast('Type the client’s name');$('sClient').focus();return}
     if(editSale){
       var es=editSale,u={itemId:es.itemId||'',name:es.name,qty:q,cost:es.cost,priceSold:p,at:es.at||Date.now()};
       if(es.orig)u.orig=es.orig;
+      if(fr){
+        u.front=true;u.client=cn;
+        var tot=r2(q*p),was=es.front&&!owedSale(es);
+        if($('sPaid').checked){u.paid=tot;u.paidAt=es.paidAt||Date.now();if(es.pays&&es.pays.length)u.pays=es.pays}
+        else if(!was&&es.front){var pd=Math.min(tot,+es.paid||0);if(pd>0){u.paid=r2(pd);if(es.pays&&es.pays.length)u.pays=es.pays}if(tot>0&&r2(tot-pd)<=0.004)u.paidAt=Date.now()}
+      }
       if(await safe(function(){return db.doc('sales/'+es.id).set(u)},'Sale updated'))$('dSale').close();
       return;
     }
     var it=curItem();if(!it)return;
     var s={itemId:it.id,name:disp(it),qty:q,cost:+it.price,priceSold:p,at:Date.now()};
     if(s.name!==it.name)s.orig=it.name;
-    if(await safe(function(){return db.doc('sales/'+newId('s')).set(s)},'Sale recorded'))$('dSale').close();
+    if(fr){s.front=true;s.client=cn}
+    if(await safe(function(){return db.doc('sales/'+newId('s')).set(s)},fr?'Fronted to '+cn:'Sale recorded'))$('dSale').close();
   });
 
   /* ---------- starting balance ---------- */
@@ -1788,16 +1936,25 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
       return {text:text.join('\n'),csv:csv,name:'conversion-list'};
     }
     if(what==='sales'){
-      var list=sales.slice().sort(function(a,b){return (a.at||0)-(b.at||0)}), units=0, rev=0;
+      var srt=function(a,b){return (a.at||0)-(b.at||0)},list=sales.filter(function(s){return !owedSale(s)}).sort(srt),out=sales.filter(owedSale).sort(srt), units=0, rev=0;
       text.push('Sales log · '+today,'');
-      csv.push(pr?['Date','Item','Original name','Quantity','Price per unit','Total']:['Date','Item','Original name','Quantity']);
+      csv.push(pr?['Date','Item','Original name','Quantity','Price per unit','Total','Client','Status','Paid so far','Still owed']:['Date','Item','Original name','Quantity','Client','Status']);
       list.forEach(function(s){
         units+=s.qty;rev+=s.qty*s.priceSold;
         text.push('• '+fmtDate(s.at)+' · '+s.name+(s.orig?' (was '+s.orig+')':'')+': '+qf(s.qty)+(pr?' × '+money.format(s.priceSold)+' = '+money.format(s.qty*s.priceSold):''));
-        csv.push(pr?[fmtDate(s.at),s.name,s.orig||'',s.qty,s.priceSold,s.qty*s.priceSold]:[fmtDate(s.at),s.name,s.orig||'',s.qty]);
+        csv.push(pr?[fmtDate(s.at),s.name,s.orig||'',s.qty,s.priceSold,s.qty*s.priceSold,s.client||'',s.front?'Fronted, paid':'Sold',s.qty*s.priceSold,0]:[fmtDate(s.at),s.name,s.orig||'',s.qty,s.client||'',s.front?'Fronted, paid':'Sold']);
       });
-      if(!list.length)text.push('No sales recorded yet.');
+      if(!list.length)text.push(out.length?'No paid sales yet.':'No sales recorded yet.');
       else text.push('','Total: '+qf(units)+(units===1?' unit':' units')+(pr?' · '+money.format(rev):''));
+      if(out.length){
+        var ou=0,ow=0,op=0;text.push('','FRONTED, NOT PAID IN FULL');
+        out.forEach(function(s){
+          var pd=paidAmt(s),st=pd>0.004?'Fronted, part paid':'Fronted, not paid';ou+=s.qty;ow+=oweAmt(s);op+=pd;
+          text.push('• '+(s.client||'No name')+' · '+fmtDate(s.at)+' · '+s.name+': '+qf(s.qty)+(pr?' × '+money.format(s.priceSold)+' = '+money.format(saleTotal(s))+(pd>0.004?' · paid '+money.format(pd):'')+' · owes '+money.format(oweAmt(s)):''));
+          csv.push(pr?[fmtDate(s.at),s.name,s.orig||'',s.qty,s.priceSold,saleTotal(s),s.client||'',st,pd,oweAmt(s)]:[fmtDate(s.at),s.name,s.orig||'',s.qty,s.client||'',st]);
+        });
+        text.push('','Out on front: '+qf(ou)+(ou===1?' unit':' units')+(pr?' · '+money.format(ow)+' owed'+(op>0.004?' · '+money.format(op)+' paid so far':''):''));
+      }
       return {text:text.join('\n'),csv:csv,name:'sales-log'};
     }
     var sm=soldMap(), vsel=$('xVen').value, hand=$('xQty').value==='hand', stock=$('xStock').checked;
@@ -2217,7 +2374,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
     items.forEach(function(it){d.items[it.id]=itemDoc(it)});
     vendors.forEach(function(v){d.vendors[v.id]={name:v.name,created:v.created||0}});
     orders.forEach(function(o){var x={vendorId:o.vendorId,date:o.date,status:o.status};if(o.paidAt)x.paidAt=o.paidAt;if(o.runId)x.runId=o.runId;d.orders[o.id]=x});
-    sales.forEach(function(q){var x={itemId:q.itemId||'',name:q.name,qty:q.qty,cost:q.cost,priceSold:q.priceSold,at:q.at||0};if(q.orig)x.orig=q.orig;d.sales[q.id]=x});
+    sales.forEach(function(q){var x={itemId:q.itemId||'',name:q.name,qty:q.qty,cost:q.cost,priceSold:q.priceSold,at:q.at||0};if(q.orig)x.orig=q.orig;if(q.front){x.front=true;x.client=q.client||'';if(q.paid>0)x.paid=q.paid;if(q.pays&&q.pays.length)x.pays=q.pays;if(q.paidAt)x.paidAt=q.paidAt}d.sales[q.id]=x});
     runs.forEach(function(r){d.runs[r.id]=runDocOf(r)});
     expenses.forEach(function(x){d.expenses[x.id]={runId:x.runId||'',name:x.name,amount:x.amount,at:x.at||0}});
     brokers.forEach(function(b){d.brokers[b.id]={runId:b.runId||'',name:b.name,rate:b.rate,scope:b.scope,vendorIds:b.vendorIds.slice(),created:b.created||0,paid:+b.paid||0}});
@@ -2465,7 +2622,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
       done('tps');
     },fail);
     db.collection('sales').onSnapshot(function(snap){
-      sales=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,itemId:x.itemId,name:x.name||'',qty:+x.qty||0,cost:+x.cost||0,priceSold:+x.priceSold||0,at:x.at,orig:x.orig||''}});
+      sales=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,itemId:x.itemId,name:x.name||'',qty:+x.qty||0,cost:+x.cost||0,priceSold:+x.priceSold||0,at:x.at,orig:x.orig||'',front:!!x.front,client:x.client||'',paid:+x.paid||0,pays:Array.isArray(x.pays)?x.pays:[],paidAt:+x.paidAt||0}});
       done('sales');
     },fail);
     db.doc('settings/main').onSnapshot(function(snap){
