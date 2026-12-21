@@ -403,7 +403,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
       <div class="acts"><button type="button" id="fxNow">Play it now</button><button type="button" id="fxTest">Test sound</button></div>
       <div class="hint" id="fxTestOut" aria-live="polite"></div>
     </div>
-    <div class="hint" id="appVer" style="text-align:center;margin:0">Da Run · version 11</div>
+    <div class="hint" id="appVer" style="text-align:center;margin:0">Da Run · version 12</div>
   </section>
 
   <section id="vGuide" hidden>
@@ -723,7 +723,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
      The phone shows a short phone code; the owner turns it into an unlock code in a private key maker.
      The code is a signature, checked here with the public half of the key, so codes cannot be made up or reused on another phone.
      The copy inside Claude is the owner's own and is never locked. */
-  var LOCK_ON=false; /* true once the app is on its private host. Until then, add ?lock=1 to the link to try the lock. */
+  var LOCK_ON=true; /* The lock is on: every phone needs an unlock code from the Key Maker. Set to false to open the app to anyone with the link. */
   var LIC_PUB={"kty":"EC","crv":"P-256","x":"NS4PLtDKGAi0aImK-RzYkmqqNWmBkG1LAGJkB71t9Ss","y":"vvuMedpRvol2v4nvSErDuKJ9UeFa9EJtlQKImUbPYew"};
   var LIC_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var lic={on:!(window.claude&&window.claude.use)&&(LOCK_ON||/[?&]lock=1(&|$)/.test(location.search)),ok:false,exp:'',id:''};
@@ -758,7 +758,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
   }
   function licLine(){
     var e=$('appVer');if(!e||!lic.on)return;
-    e.textContent='Da Run · version 11 · phone code '+lic.id.slice(0,4)+'-'+lic.id.slice(4)+(lic.ok?(lic.exp?' · unlocked until '+licDate(lic.exp):' · unlocked'):'');
+    e.textContent='Da Run · version 12 · phone code '+lic.id.slice(0,4)+'-'+lic.id.slice(4)+(lic.ok?(lic.exp?' · unlocked until '+licDate(lic.exp):' · unlocked'):'');
   }
   function licBoot(){
     lic.id=licId();
