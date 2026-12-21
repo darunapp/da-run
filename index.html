@@ -148,6 +148,8 @@ section .acts{margin-top:0}
 .acts button{flex:1;border:1px solid var(--line);background:var(--raise);color:var(--ink);padding:12px 10px;border-radius:11px;font:600 15px var(--body);cursor:pointer;transition:transform .1s,background .15s}
 .acts button:active{transform:scale(.97)}
 .acts .pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.acts .off{opacity:.55}
+.soon{display:inline-block;margin-left:8px;padding:2px 8px;border:1px solid var(--line);border-radius:99px;font:600 11px var(--body);letter-spacing:.02em;text-transform:none;color:var(--acc);vertical-align:1px}
 .acts .del{color:var(--warn);flex:0 0 auto}
 .hint{font-size:14px;color:var(--mute);margin-top:8px}
 .hint.bad{color:var(--warn)}
@@ -387,6 +389,12 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
       <div class="acts" id="bkMergeWrap" hidden><button type="button" id="bkMerge">Update from a teammate’s file</button></div>
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
     </div>
+    <div class="card" id="tmCard">
+      <div class="l">Team sync <span class="soon">Coming soon</span></div>
+      <div class="hint">Not switched on yet. The plan: one person starts a team and gets a team code, everyone else joins with that code, and every phone on the team updates by itself whenever it has signal. Each team gets its own private space. Until then, everything stays on this phone and you share with the backup file above.</div>
+      <div class="acts"><button type="button" class="off" id="tmNew">Start a team</button><button type="button" class="off" id="tmJoin">Join with a code</button></div>
+      <div class="hint" id="tmOut" aria-live="polite"></div>
+    </div>
     <div class="card" id="fxCard">
       <div class="l">Intro</div>
       <label class="chk"><input type="checkbox" id="fxOn" checked> Play the intro when the app opens</label>
@@ -395,7 +403,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
       <div class="acts"><button type="button" id="fxNow">Play it now</button><button type="button" id="fxTest">Test sound</button></div>
       <div class="hint" id="fxTestOut" aria-live="polite"></div>
     </div>
-    <div class="hint" id="appVer" style="text-align:center;margin:0">Da Run · version 10</div>
+    <div class="hint" id="appVer" style="text-align:center;margin:0">Da Run · version 11</div>
   </section>
 
   <section id="vGuide" hidden>
@@ -410,7 +418,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
     <details class="gd"><summary><i>8</i>Record sales</summary><div class="gb"><ol><li>Tap <b>+ Record sale</b> and pick the unit.</li><li>Choose how much was sold: a whole unit, or ⅛, ¼, ½ or ¾.</li><li>Type the price. Tap a sale later if the price changed.</li><li>The Sales tab always shows what is left of each unit, fractions included.</li></ol><button type="button" class="go" data-go="sales">Go to Sales</button></div></details>
     <details class="gd"><summary><i>9</i>Send lists</summary><div class="gb"><ol><li>Open the Export tab and choose what to send.</li><li><b>What I have left</b> is the list for buyers: sale names and retail prices.</li><li><b>Packing list</b> is for whoever seals and packages. <b>Manifest</b> is for TP. Neither one shows prices.</li><li>Tap <b>Copy text</b> or <b>Share</b>, or download a CSV file for a spreadsheet.</li></ol><button type="button" class="go" data-go="exp">Go to Export</button></div></details>
     <details class="gd"><summary><i>10</i>End the run</summary><div class="gb"><ol><li>When the trip is done, open the Run tab and tap <b>End this run</b> two times.</li><li>You get the celebration and then the recap with every number for the run.</li><li>Nothing is deleted. Everything you locked for sale stays on the Sales tab.</li><li>Tap <b>+ New run</b> when you are ready for the next one.</li></ol><button type="button" class="go" data-go="ven">Go to the Run tab</button></div></details>
-    <details class="gd"><summary><i>11</i>Back up and share with your team</summary><div class="gb"><ol><li>Open the Export tab and tap <b>Save a backup file</b>. Keep the file somewhere safe.</li><li>To update a teammate, send them your backup file.</li><li>In the app on their phone they tap <b>Update from a teammate’s file</b>. It adds what is new and keeps what they already had.</li><li><b>Restore from a backup</b> replaces everything on the phone with the file.</li></ol><button type="button" class="go" data-go="exp">Go to Backup</button></div></details>
+    <details class="gd"><summary><i>11</i>Back up and share with your team</summary><div class="gb"><ol><li>Open the Export tab and tap <b>Save a backup file</b>. Keep the file somewhere safe.</li><li>To update a teammate, send them your backup file.</li><li>In the app on their phone they tap <b>Update from a teammate’s file</b>. It adds what is new and keeps what they already had.</li><li><b>Restore from a backup</b> replaces everything on the phone with the file.</li><li><b>Team sync</b>, where every phone on a team updates by itself, is coming soon. It shows on the Export tab, switched off for now.</li></ol><button type="button" class="go" data-go="exp">Go to Backup</button></div></details>
     <details class="gd"><summary><i>12</i>Put it on your phone</summary><div class="gb"><ol><li>iPhone: open the app link in Safari, tap the Share button, then <b>Add to Home Screen</b>.</li><li>Android: open the link in Chrome, tap the menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li><li>After the first open it works with no signal.</li><li>Your numbers stay on your phone. Nothing is sent anywhere.</li></ol></div></details>
   </section>
 
@@ -750,7 +758,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
   }
   function licLine(){
     var e=$('appVer');if(!e||!lic.on)return;
-    e.textContent='Da Run · version 10 · phone code '+lic.id.slice(0,4)+'-'+lic.id.slice(4)+(lic.ok?(lic.exp?' · unlocked until '+licDate(lic.exp):' · unlocked'):'');
+    e.textContent='Da Run · version 11 · phone code '+lic.id.slice(0,4)+'-'+lic.id.slice(4)+(lic.ok?(lic.exp?' · unlocked until '+licDate(lic.exp):' · unlocked'):'');
   }
   function licBoot(){
     lic.id=licId();
@@ -2220,6 +2228,7 @@ html.locked main,html.locked .tabs,html.locked .fab,html.locked #upd{display:non
     var last=null;try{last=+localStorage.getItem('kova.lastBackup')||null}catch(e){}
     $('bkHint').textContent=isLocal?'Everything is stored on this phone only. Save a backup file now and then and keep it somewhere safe. To share with a teammate, send them the file. Update adds the file to what is already on the phone. Restore replaces everything on the phone with the file. Last backup: '+(last?fmtDate(last):'never')+'.':'Saves a copy of all the data as a file. You can load that file into the standalone app.';
   }
+  ['tmNew','tmJoin'].forEach(function(id){$(id).addEventListener('click',function(){$('tmOut').textContent='Team sync is not switched on yet. Nothing was sent anywhere, and your numbers are still only on this phone.'})});
   $('bkSave').addEventListener('click',async function(){
     try{
       await saveFile('da-run-backup-'+toInput(Date.now())+'.json',JSON.stringify(backupData()),'application/json');
